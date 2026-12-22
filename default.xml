@@ -1,0 +1,4 @@
+<manifest>
+  <include name="pixelos.xml" />
+  <include name="apollo.xml" />
+</manifest>

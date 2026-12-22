@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest>
+  <project name="quxng-playground/android_device_sony_apollo" path="device/sony/apollo" remote="github" revision="3730da8d6d1ab5bd7ca1cb6e464e353a16169258" upstream="refs/heads/seventeen-qpr2" />
+  <project name="quxng-playground/android_device_sony_tama-common" path="device/sony/tama-common" remote="github" revision="cb12989f7db32fd4a9f9e1cf60ae5b12814fc053" upstream="refs/heads/seventeen-qpr2" />
+  <project name="quxng-playground/proprietary_vendor_sony_apollo" path="vendor/sony/apollo" remote="github" revision="64f04f51c9ea98a53f4c40e68e39ca514d4d397f" upstream="refs/heads/seventeen-qpr2" />
+  <project name="quxng-playground/proprietary_vendor_sony_tama-common" path="vendor/sony/tama-common" remote="github" revision="3ed57ad086cbe6ee57144bd3ba68978b4895a1a2" upstream="refs/heads/seventeen-qpr2" />
+  <project name="quxng-playground/kernel_sony_sdm845-5.4" path="kernel/sony/sdm845" remote="github" revision="67d09d2e48e172c2d64376b28e10c2c2b617750e" upstream="refs/heads/seventeen-qpr2" />
+  <project name="LineageOS/android_hardware_sony_SonyOpenTelephony" path="hardware/sony/SonyOpenTelephony" remote="github" revision="331c35b8bbce8222eea97cd897116167a3cb206d" upstream="refs/heads/lineage-24.0" />
+  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sdm845/audio" remote="github" revision="d5ad5c133b7024606b0ab9a720265fd7f9f0e6b6" upstream="refs/heads/lineage-23.2-caf-sdm845" />
+  <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sdm845/display" remote="github" revision="601faec098fd0eb5ad98bc323d62e5479417f623" upstream="refs/heads/lineage-23.2-caf-sdm845" />
+  <project name="LineageOS/android_hardware_qcom_media" path="hardware/qcom-caf/sdm845/media" remote="github" revision="c14d81523fa2a24769ecec5e3c488aa96c1a6708" upstream="refs/heads/lineage-23.2-caf-sdm845" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_wlan_fw-api" path="kernel/sony/sdm845/drivers/staging/wlan-qc/fw-api" remote="github" revision="74fb4f6d8e4a9084cac523d514aa2e0460c42d98" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_wlan_qca-wifi-host-cmn" path="kernel/sony/sdm845/drivers/staging/wlan-qc/qca-wifi-host-cmn" remote="github" revision="fe8f1e354293bf53a6f725a68e9207729d00e354" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_wlan_qcacld-3.0" path="kernel/sony/sdm845/drivers/staging/wlan-qc/qcacld-3.0" remote="github" revision="76cb7f0de1ee511fd66174d5948c8e652879eeed" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_audio" path="kernel/sony/sdm845/techpack/audio" remote="github" revision="cfcbf4d719f277d221a8c07b1e8b766b984a7d95" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_camera" path="kernel/sony/sdm845/techpack/camera" remote="github" revision="ea20738090864f1c34f066f294aa5a0530dccd9c" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_dataipa" path="kernel/sony/sdm845/techpack/dataipa" remote="github" revision="e2e00b71c7735a0fa97fca35aa35d9512182220b" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_datarmnet" path="kernel/sony/sdm845/techpack/datarmnet" remote="github" revision="b69789d64475722da3c5963a4ded1b2516d4a680" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_datarmnet-ext" path="kernel/sony/sdm845/techpack/datarmnet-ext" remote="github" revision="d3208f4d3b149bd28de3d95e4707c4e66f7ad4ac" />
+  <project name="bartcubbins/kernel_sony_sdm845-5.4_techpack_display" path="kernel/sony/sdm845/techpack/display" remote="github" revision="62e568b07c3aaf092d44a4739809f0c16ea5857b" upstream="refs/heads/LA.UM.9.16.r1-18200-MANNAR.QSSI15.0" />
+</manifest>
