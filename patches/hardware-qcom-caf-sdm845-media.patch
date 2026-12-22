@@ -1,0 +1,2002 @@
+diff --git a/mm-video-v4l2/vidc/common/inc/media/msm_vidc.h b/mm-video-v4l2/vidc/common/inc/media/msm_vidc.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec5ea44c4fb7f72de342dfdd2152107678f36853
+--- /dev/null
++++ b/mm-video-v4l2/vidc/common/inc/media/msm_vidc.h
+@@ -0,0 +1,437 @@
++/*
++ * Legacy CAF Linux 4.9 exported UAPI include/uapi/media/msm_vidc.h.
++ * Kept local to the HAL because the active 5.4 kernel has no video
++ * techpack or media/msm_vidc.h yet. Remove when the kernel provides it.
++ */
++#ifndef __MSM_VIDC_H__
++#define __MSM_VIDC_H__
++
++#include <linux/types.h>
++
++#define MSM_VIDC_HAL_INTERLACE_COLOR_FORMAT_NV12	0x2
++#define MSM_VIDC_HAL_INTERLACE_COLOR_FORMAT_NV12_UBWC	0x8002
++#define MSM_VIDC_4x_1 0x1
++#define MSM_VIDC_EXTRADATA_FRAME_QP_ADV 0x1
++
++struct msm_vidc_extradata_header {
++	unsigned int size;
++	unsigned int:32; /** Keeping binary compatibility */
++	unsigned int:32; /* with firmware and OpenMAX IL **/
++	unsigned int type; /* msm_vidc_extradata_type */
++	unsigned int data_size;
++	unsigned char data[1];
++};
++
++struct msm_vidc_interlace_payload {
++	unsigned int format;
++	unsigned int color_format;
++};
++
++struct msm_vidc_framerate_payload {
++	unsigned int frame_rate;
++};
++
++struct msm_vidc_ts_payload {
++	unsigned int timestamp_lo;
++	unsigned int timestamp_hi;
++};
++
++struct msm_vidc_concealmb_payload {
++	unsigned int num_mbs;
++};
++
++struct msm_vidc_recoverysei_payload {
++	unsigned int flags;
++};
++
++struct msm_vidc_aspect_ratio_payload {
++	unsigned int size;
++	unsigned int version;
++	unsigned int port_index;
++	unsigned int aspect_width;
++	unsigned int aspect_height;
++};
++
++struct msm_vidc_mpeg2_seqdisp_payload {
++	unsigned int video_format;
++	unsigned int color_descp;
++	unsigned int color_primaries;
++	unsigned int transfer_char;
++	unsigned int matrix_coeffs;
++	unsigned int disp_width;
++	unsigned int disp_height;
++};
++
++struct msm_vidc_vc1_seqdisp_payload {
++	unsigned int prog_seg_format;
++	unsigned int uv_sampl_fmt;
++	unsigned int color_format;
++	unsigned int color_primaries;
++	unsigned int transfer_char;
++	unsigned int matrix_coeffs;
++	unsigned int aspect_ratio;
++	unsigned int aspect_horiz;
++	unsigned int aspect_vert;
++};
++
++struct msm_vidc_input_crop_payload {
++	unsigned int size;
++	unsigned int version;
++	unsigned int port_index;
++	unsigned int left;
++	unsigned int top;
++	unsigned int width;
++	unsigned int height;
++};
++
++struct msm_vidc_misr_info {
++	unsigned int misr_dpb_luma;
++	unsigned int misr_dpb_chroma;
++	unsigned int misr_opb_luma;
++	unsigned int misr_opb_chroma;
++};
++struct msm_vidc_output_crop_payload {
++	unsigned int size;
++	unsigned int version;
++	unsigned int port_index;
++	unsigned int left;
++	unsigned int top;
++	unsigned int display_width;
++	unsigned int display_height;
++	unsigned int width;
++	unsigned int height;
++	unsigned int frame_num;
++	unsigned int bit_depth_y;
++	unsigned int bit_depth_c;
++	struct msm_vidc_misr_info misr_info[2];
++};
++
++
++struct msm_vidc_digital_zoom_payload {
++	unsigned int size;
++	unsigned int version;
++	unsigned int port_index;
++	unsigned int zoom_width;
++	unsigned int zoom_height;
++};
++
++struct msm_vidc_extradata_index {
++	unsigned int type;
++	union {
++		struct msm_vidc_input_crop_payload input_crop;
++		struct msm_vidc_digital_zoom_payload digital_zoom;
++		struct msm_vidc_aspect_ratio_payload aspect_ratio;
++	};
++};
++
++struct msm_vidc_panscan_window {
++	unsigned int panscan_height_offset;
++	unsigned int panscan_width_offset;
++	unsigned int panscan_window_width;
++	unsigned int panscan_window_height;
++};
++
++struct msm_vidc_panscan_window_payload {
++	unsigned int num_panscan_windows;
++	struct msm_vidc_panscan_window wnd[1];
++};
++
++struct msm_vidc_stream_userdata_payload {
++	unsigned int type;
++	unsigned int data[1];
++};
++
++struct msm_vidc_frame_qp_payload {
++	unsigned int frame_qp;
++	unsigned int qp_sum;
++	unsigned int skip_qp_sum;
++	unsigned int skip_num_blocks;
++	unsigned int total_num_blocks;
++};
++
++struct msm_vidc_frame_bits_info_payload {
++	unsigned int frame_bits;
++	unsigned int header_bits;
++};
++
++struct msm_vidc_s3d_frame_packing_payload {
++	unsigned int fpa_id;
++	unsigned int cancel_flag;
++	unsigned int fpa_type;
++	unsigned int quin_cunx_flag;
++	unsigned int content_interprtation_type;
++	unsigned int spatial_flipping_flag;
++	unsigned int frame0_flipped_flag;
++	unsigned int field_views_flag;
++	unsigned int current_frame_is_frame0_flag;
++	unsigned int frame0_self_contained_flag;
++	unsigned int frame1_self_contained_flag;
++	unsigned int frame0_graid_pos_x;
++	unsigned int frame0_graid_pos_y;
++	unsigned int frame1_graid_pos_x;
++	unsigned int frame1_graid_pos_y;
++	unsigned int fpa_reserved_byte;
++	unsigned int fpa_repetition_period;
++	unsigned int fpa_extension_flag;
++};
++
++struct msm_vidc_vqzip_sei_payload {
++	unsigned int size;
++	unsigned int data[1];
++};
++
++struct msm_vidc_ubwc_cr_stats_info {
++	unsigned int stats_tile_32;
++	unsigned int stats_tile_64;
++	unsigned int stats_tile_96;
++	unsigned int stats_tile_128;
++	unsigned int stats_tile_160;
++	unsigned int stats_tile_192;
++	unsigned int stats_tile_256;
++};
++
++struct msm_vidc_yuv_stats_payload {
++	unsigned int frame_qp;
++	unsigned int texture;
++	unsigned int luma_in_q16;
++	unsigned int frame_difference;
++};
++
++struct msm_vidc_vpx_colorspace_payload {
++	unsigned int color_space;
++	unsigned int yuv_range_flag;
++	unsigned int sumsampling_x;
++	unsigned int sumsampling_y;
++};
++
++struct msm_vidc_roi_qp_payload {
++	int upper_qp_offset;
++	int lower_qp_offset;
++	unsigned int b_roi_info;
++	int mbi_info_size;
++	unsigned int data[1];
++};
++
++struct msm_vidc_ipb_roi_qp_payload {
++	signed int nUpperQpOffset[3];
++	signed int nLowerQpOffset[3];
++	unsigned int b_roi_info;
++	int mbi_info_size;
++	unsigned int data[1];
++};
++
++struct msm_vidc_mastering_display_colour_sei_payload {
++	unsigned int nDisplayPrimariesX[3];
++	unsigned int nDisplayPrimariesY[3];
++	unsigned int nWhitePointX;
++	unsigned int nWhitePointY;
++	unsigned int nMaxDisplayMasteringLuminance;
++	unsigned int nMinDisplayMasteringLuminance;
++};
++
++struct msm_vidc_content_light_level_sei_payload {
++	unsigned int nMaxContentLight;
++	unsigned int nMaxPicAverageLight;
++};
++
++struct msm_vidc_vui_display_info_payload {
++	unsigned int video_signal_present_flag;
++	unsigned int video_format;
++	unsigned int bit_depth_y;
++	unsigned int bit_depth_c;
++	unsigned int video_full_range_flag;
++	unsigned int color_description_present_flag;
++	unsigned int color_primaries;
++	unsigned int transfer_characteristics;
++	unsigned int matrix_coefficients;
++	unsigned int chroma_location_info_present_flag;
++	unsigned int chroma_format_idc;
++	unsigned int separate_color_plane_flag;
++	unsigned int chroma_sample_loc_type_top_field;
++	unsigned int chroma_sample_loc_type_bottom_field;
++};
++
++enum msm_vidc_extradata_type {
++	MSM_VIDC_EXTRADATA_NONE = 0x00000000,
++	MSM_VIDC_EXTRADATA_MB_QUANTIZATION = 0x00000001,
++	MSM_VIDC_EXTRADATA_INTERLACE_VIDEO = 0x00000002,
++	MSM_VIDC_EXTRADATA_VC1_FRAMEDISP = 0x00000003,
++	MSM_VIDC_EXTRADATA_VC1_SEQDISP = 0x00000004,
++	MSM_VIDC_EXTRADATA_TIMESTAMP = 0x00000005,
++	MSM_VIDC_EXTRADATA_S3D_FRAME_PACKING = 0x00000006,
++	MSM_VIDC_EXTRADATA_FRAME_RATE = 0x00000007,
++	MSM_VIDC_EXTRADATA_PANSCAN_WINDOW = 0x00000008,
++	MSM_VIDC_EXTRADATA_RECOVERY_POINT_SEI = 0x00000009,
++	MSM_VIDC_EXTRADATA_MPEG2_SEQDISP = 0x0000000D,
++	MSM_VIDC_EXTRADATA_STREAM_USERDATA = 0x0000000E,
++	MSM_VIDC_EXTRADATA_FRAME_QP = 0x0000000F,
++	MSM_VIDC_EXTRADATA_FRAME_BITS_INFO = 0x00000010,
++	MSM_VIDC_EXTRADATA_VQZIP_SEI = 0x00000011,
++	MSM_VIDC_EXTRADATA_ROI_QP = 0x00000013,
++	MSM_VIDC_EXTRADATA_IPB_ROI_QP = 0x0000001A,
++#define MSM_VIDC_EXTRADATA_VPX_COLORSPACE_INFO \
++	MSM_VIDC_EXTRADATA_VPX_COLORSPACE_INFO
++	MSM_VIDC_EXTRADATA_VPX_COLORSPACE_INFO = 0x00000014,
++#define MSM_VIDC_EXTRADATA_MASTERING_DISPLAY_COLOUR_SEI \
++	MSM_VIDC_EXTRADATA_MASTERING_DISPLAY_COLOUR_SEI
++	MSM_VIDC_EXTRADATA_MASTERING_DISPLAY_COLOUR_SEI = 0x00000015,
++#define MSM_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI \
++	MSM_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI
++	MSM_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI = 0x00000016,
++#define MSM_VIDC_EXTRADATA_PQ_INFO \
++	MSM_VIDC_EXTRADATA_PQ_INFO
++	MSM_VIDC_EXTRADATA_PQ_INFO = 0x00000017,
++#define MSM_VIDC_EXTRADATA_COLOUR_REMAPPING_INFO_SEI \
++	MSM_VIDC_EXTRADATA_COLOUR_REMAPPING_INFO_SEI
++	MSM_VIDC_EXTRADATA_COLOUR_REMAPPING_INFO_SEI = 0x00000018,
++#define MSM_VIDC_EXTRADATA_UBWC_CR_STAT_INFO \
++	MSM_VIDC_EXTRADATA_UBWC_CR_STAT_INFO
++	MSM_VIDC_EXTRADATA_UBWC_CR_STAT_INFO = 0x00000019,
++	MSM_VIDC_EXTRADATA_INPUT_CROP = 0x0700000E,
++#define MSM_VIDC_EXTRADATA_OUTPUT_CROP \
++	MSM_VIDC_EXTRADATA_OUTPUT_CROP
++	MSM_VIDC_EXTRADATA_OUTPUT_CROP = 0x0700000F,
++	MSM_VIDC_EXTRADATA_DIGITAL_ZOOM = 0x07000010,
++	MSM_VIDC_EXTRADATA_MULTISLICE_INFO = 0x7F100000,
++	MSM_VIDC_EXTRADATA_NUM_CONCEALED_MB = 0x7F100001,
++	MSM_VIDC_EXTRADATA_INDEX = 0x7F100002,
++	MSM_VIDC_EXTRADATA_ASPECT_RATIO = 0x7F100003,
++	MSM_VIDC_EXTRADATA_METADATA_LTR = 0x7F100004,
++	MSM_VIDC_EXTRADATA_METADATA_FILLER = 0x7FE00002,
++	MSM_VIDC_EXTRADATA_METADATA_MBI = 0x7F100005,
++#define MSM_VIDC_EXTRADATA_VUI_DISPLAY_INFO \
++	MSM_VIDC_EXTRADATA_VUI_DISPLAY_INFO
++	MSM_VIDC_EXTRADATA_VUI_DISPLAY_INFO = 0x7F100006,
++	MSM_VIDC_EXTRADATA_YUVSTATS_INFO = 0x7F100007,
++};
++enum msm_vidc_interlace_type {
++	MSM_VIDC_INTERLACE_FRAME_PROGRESSIVE = 0x01,
++	MSM_VIDC_INTERLACE_INTERLEAVE_FRAME_TOPFIELDFIRST = 0x02,
++	MSM_VIDC_INTERLACE_INTERLEAVE_FRAME_BOTTOMFIELDFIRST = 0x04,
++	MSM_VIDC_INTERLACE_FRAME_TOPFIELDFIRST = 0x08,
++	MSM_VIDC_INTERLACE_FRAME_BOTTOMFIELDFIRST = 0x10,
++#define MSM_VIDC_INTERLACE_FRAME_MBAFF \
++	MSM_VIDC_INTERLACE_FRAME_MBAFF
++	MSM_VIDC_INTERLACE_FRAME_MBAFF = 0x20,
++};
++
++/* enum msm_vidc_framepack_type */
++#define MSM_VIDC_FRAMEPACK_CHECKERBOARD 0x00
++#define MSM_VIDC_FRAMEPACK_COLUMN_INTERLEAVE 0x01
++#define MSM_VIDC_FRAMEPACK_ROW_INTERLEAVE 0x02
++#define MSM_VIDC_FRAMEPACK_SIDE_BY_SIDE 0x03
++#define MSM_VIDC_FRAMEPACK_TOP_BOTTOM 0x04
++#define MSM_VIDC_FRAMEPACK_TEMPORAL_INTERLEAVE 0x05
++
++enum msm_vidc_recovery_sei {
++	MSM_VIDC_FRAME_RECONSTRUCTION_INCORRECT = 0x0,
++	MSM_VIDC_FRAME_RECONSTRUCTION_CORRECT = 0x01,
++	MSM_VIDC_FRAME_RECONSTRUCTION_APPROXIMATELY_CORRECT = 0x02,
++};
++enum msm_vidc_userdata_type {
++	MSM_VIDC_USERDATA_TYPE_FRAME = 0x1,
++	MSM_VIDC_USERDATA_TYPE_TOP_FIELD = 0x2,
++	MSM_VIDC_USERDATA_TYPE_BOTTOM_FIELD = 0x3,
++};
++
++/* See colour_primaries of ISO/IEC 14496 for significance */
++enum msm_vidc_h264_color_primaries_values {
++	MSM_VIDC_RESERVED_1 = 0,
++	MSM_VIDC_BT709_5 = 1,
++	MSM_VIDC_UNSPECIFIED = 2,
++	MSM_VIDC_RESERVED_2 = 3,
++	MSM_VIDC_BT470_6_M = 4,
++	MSM_VIDC_BT601_6_625 = 5,
++	MSM_VIDC_BT470_6_BG = MSM_VIDC_BT601_6_625,
++	MSM_VIDC_BT601_6_525 = 6,
++	MSM_VIDC_SMPTE_240M = 7,
++	MSM_VIDC_GENERIC_FILM = 8,
++	MSM_VIDC_BT2020 = 9,
++};
++
++enum msm_vidc_vp9_color_primaries_values {
++	MSM_VIDC_CS_UNKNOWN,
++	MSM_VIDC_CS_BT_601,
++	MSM_VIDC_CS_BT_709,
++	MSM_VIDC_CS_SMPTE_170,
++	MSM_VIDC_CS_SMPTE_240,
++	MSM_VIDC_CS_BT_2020,
++	MSM_VIDC_CS_RESERVED,
++	MSM_VIDC_CS_RGB,
++};
++
++enum msm_vidc_h264_matrix_coeff_values {
++	MSM_VIDC_MATRIX_RGB = 0,
++	MSM_VIDC_MATRIX_BT_709_5 = 1,
++	MSM_VIDC_MATRIX_UNSPECIFIED = 2,
++	MSM_VIDC_MATRIX_RESERVED = 3,
++	MSM_VIDC_MATRIX_FCC_47 = 4,
++	MSM_VIDC_MATRIX_601_6_625 = 5,
++	MSM_VIDC_MATRIX_BT470_BG = MSM_VIDC_MATRIX_601_6_625,
++	MSM_VIDC_MATRIX_601_6_525 = 6,
++	MSM_VIDC_MATRIX_SMPTE_170M = MSM_VIDC_MATRIX_601_6_525,
++	MSM_VIDC_MATRIX_SMPTE_240M = 7,
++	MSM_VIDC_MATRIX_Y_CG_CO = 8,
++	MSM_VIDC_MATRIX_BT_2020 = 9,
++	MSM_VIDC_MATRIX_BT_2020_CONST = 10,
++};
++
++enum msm_vidc_h264_transfer_chars_values {
++	MSM_VIDC_TRANSFER_RESERVED_1 = 0,
++	MSM_VIDC_TRANSFER_BT709_5 = 1,
++	MSM_VIDC_TRANSFER_UNSPECIFIED = 2,
++	MSM_VIDC_TRANSFER_RESERVED_2 = 3,
++	MSM_VIDC_TRANSFER_BT_470_6_M = 4,
++	MSM_VIDC_TRANSFER_BT_470_6_BG = 5,
++	MSM_VIDC_TRANSFER_601_6_625 = 6,
++	MSM_VIDC_TRANSFER_601_6_525 = MSM_VIDC_TRANSFER_601_6_625,
++	MSM_VIDC_TRANSFER_SMPTE_240M = 7,
++	MSM_VIDC_TRANSFER_LINEAR = 8,
++	MSM_VIDC_TRANSFER_LOG_100_1 = 9,
++	MSM_VIDC_TRANSFER_LOG_100_SQRT10_1 = 10,
++	MSM_VIDC_TRANSFER_IEC_61966 = 11,
++	MSM_VIDC_TRANSFER_BT_1361 = 12,
++	MSM_VIDC_TRANSFER_SRGB = 13,
++	MSM_VIDC_TRANSFER_BT_2020_10 = 14,
++	MSM_VIDC_TRANSFER_BT_2020_12 = 15,
++#define MSM_VIDC_TRANSFER_SMPTE_ST2084 \
++	MSM_VIDC_TRANSFER_SMPTE_ST2084
++	MSM_VIDC_TRANSFER_SMPTE_ST2084 = 16,
++#define MSM_VIDC_TRANSFER_SMPTE_ST428_1 \
++	MSM_VIDC_TRANSFER_SMPTE_ST428_1
++	MSM_VIDC_TRANSFER_SMPTE_ST428_1 = 17,
++#define MSM_VIDC_TRANSFER_HLG \
++	MSM_VIDC_TRANSFER_HLG
++	MSM_VIDC_TRANSFER_HLG = 18,
++};
++
++enum msm_vidc_pixel_depth {
++	MSM_VIDC_BIT_DEPTH_8,
++	MSM_VIDC_BIT_DEPTH_10,
++	MSM_VIDC_BIT_DEPTH_UNSUPPORTED = 0XFFFFFFFF,
++};
++
++enum msm_vidc_video_format {
++	MSM_VIDC_COMPONENT,
++	MSM_VIDC_PAL,
++	MSM_VIDC_NTSC,
++	MSM_VIDC_SECAM,
++	MSM_VIDC_MAC,
++	MSM_VIDC_UNSPECIFIED_FORMAT,
++	MSM_VIDC_RESERVED_1_FORMAT,
++	MSM_VIDC_RESERVED_2_FORMAT,
++};
++
++enum msm_vidc_color_desc_flag {
++	MSM_VIDC_COLOR_DESC_NOT_PRESENT,
++	MSM_VIDC_COLOR_DESC_PRESENT,
++};
++
++/*enum msm_vidc_pic_struct */
++#define MSM_VIDC_PIC_STRUCT_MAYBE_INTERLACED 0x0
++#define MSM_VIDC_PIC_STRUCT_PROGRESSIVE 0x1
++#define MSM_VIDC_PIC_STRUCT_UNKNOWN 0XFFFFFFFF
++/*default when layer ID isn't specified*/
++#define MSM_VIDC_ALL_LAYER_ID 0xFF
++
++#endif
+diff --git a/mm-video-v4l2/vidc/common/inc/vidc_common.h b/mm-video-v4l2/vidc/common/inc/vidc_common.h
+index b919b12c5823ddd6ff397f7d230ac1a3e2a80d41..f31da5f0effe368971adacdfa4b2e19c9ce60926 100644
+--- a/mm-video-v4l2/vidc/common/inc/vidc_common.h
++++ b/mm-video-v4l2/vidc/common/inc/vidc_common.h
+@@ -28,6 +28,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ --------------------------------------------------------------------------*/
+ #include <unordered_map>
+ 
++#include "vidc_v4l2_compat.h"
++
+ using pl_map = std::unordered_map<int, int>;
+ using codec_map = std::unordered_map<int, pl_map *>;
+ 
+diff --git a/mm-video-v4l2/vidc/common/inc/vidc_ion_compat.h b/mm-video-v4l2/vidc/common/inc/vidc_ion_compat.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d03725ec969356f4a6bd1b404c3a4d21af577db
+--- /dev/null
++++ b/mm-video-v4l2/vidc/common/inc/vidc_ion_compat.h
+@@ -0,0 +1,40 @@
++/*
++ * Compatibility helpers for the legacy SDM845 CAF media HAL on the
++ * Linux 5.4 FD-based ION ABI.
++ *
++ * Linux 4.9 exported handle-based ION ioctls and struct ion_fd_data.
++ * Linux 5.4 exports ION_IOC_ALLOC returning a DMA-BUF fd directly and
++ * provides cache maintenance through DMA_BUF_IOCTL_SYNC. Keep the small
++ * amount of HAL bookkeeping local instead of restoring the old ION UAPI.
++ */
++#ifndef VIDC_ION_COMPAT_H
++#define VIDC_ION_COMPAT_H
++
++#include <errno.h>
++#include <sys/ioctl.h>
++#include <linux/dma-buf.h>
++#include <linux/ion.h>
++#include <linux/msm_ion.h>
++
++/* The 5.4 ION ABI allocates a DMA-BUF fd directly; no handle is returned. */
++struct vidc_ion_fd_data {
++    int fd;
++};
++
++enum vidc_ion_cache_op {
++    VIDC_ION_CACHE_CLEAN = 1,
++    VIDC_ION_CACHE_CLEAN_INVALIDATE = 2,
++};
++
++static inline int vidc_ion_dma_buf_sync(int fd, __u64 flags) {
++    struct dma_buf_sync sync = {};
++    int ret;
++
++    sync.flags = flags;
++    do {
++        ret = ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync);
++    } while (ret < 0 && (errno == EINTR || errno == EAGAIN));
++    return ret;
++}
++
++#endif /* VIDC_ION_COMPAT_H */
+diff --git a/mm-video-v4l2/vidc/common/inc/vidc_v4l2_compat.h b/mm-video-v4l2/vidc/common/inc/vidc_v4l2_compat.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..638ccbfdad7d01aa1838d9bc8b36173e3c4d4cbd
+--- /dev/null
++++ b/mm-video-v4l2/vidc/common/inc/vidc_v4l2_compat.h
+@@ -0,0 +1,878 @@
++/*
++ * Compatibility definitions for the legacy SDM845 CAF media HAL.
++ *
++ * This HAL was written against the Linux 4.9 CAF exported V4L2 UAPI
++ * (include/uapi/linux/videodev2.h and include/uapi/linux/v4l2-controls.h).
++ * The active Linux 5.4 kernel exports mainline V4L2 headers without the
++ * vendor VIDC control IDs, events, buffer flags and private commands.
++ * Keep the legacy vendor ABI local to the HAL rather than copying old
++ * kernel headers into the new kernel. Remove this shim once a compatible
++ * Linux 5.4 video techpack and its UAPI are integrated.
++ */
++#ifndef VIDC_V4L2_COMPAT_H
++#define VIDC_V4L2_COMPAT_H
++
++#include <linux/videodev2.h>
++
++/* 4.9 used 17 here; 5.4 mainline assigns 17 to H264 LEVEL_6_0. */
++#ifndef V4L2_MPEG_VIDEO_H264_LEVEL_UNKNOWN
++#define V4L2_MPEG_VIDEO_H264_LEVEL_UNKNOWN 20
++#endif
++
++/* Vendor pixel formats (Linux 4.9 CAF videodev2.h additions). */
++#define V4L2_PIX_FMT_RGBA8888_UBWC   v4l2_fourcc('Q', 'R', 'G', 'B')
++
++#define V4L2_PIX_FMT_NV12_512         v4l2_fourcc('Q', '5', '1', '2')
++#define V4L2_PIX_FMT_NV12_UBWC        v4l2_fourcc('Q', '1', '2', '8')
++#define V4L2_PIX_FMT_NV12_TP10_UBWC   v4l2_fourcc('Q', '1', '2', 'A')
++#define V4L2_PIX_FMT_NV12_P010_UBWC   v4l2_fourcc('Q', '1', '2', 'B')
++
++#define V4L2_PIX_FMT_DIVX_311  v4l2_fourcc('D', 'I', 'V', '3')
++#define V4L2_PIX_FMT_DIVX      v4l2_fourcc('D', 'I', 'V', 'X')
++#define V4L2_PIX_FMT_HEVC_HYBRID v4l2_fourcc('H', 'V', 'C', 'H')
++#define V4L2_PIX_FMT_TME v4l2_fourcc('T', 'M', 'E', '0')
++
++#define V4L2_PIX_FMT_SDE_ABGR_8888 \
++	v4l2_fourcc('R', 'A', '2', '4')
++#define V4L2_PIX_FMT_SDE_RGBA_8888 \
++	v4l2_fourcc('A', 'B', '2', '4')
++#define V4L2_PIX_FMT_SDE_RGBX_8888 \
++	v4l2_fourcc('X', 'B', '2', '4')
++#define V4L2_PIX_FMT_SDE_XBGR_8888 \
++	v4l2_fourcc('R', 'X', '2', '4')
++#define V4L2_PIX_FMT_SDE_RGBA_5551 \
++	v4l2_fourcc('R', 'A', '1', '5')
++#define V4L2_PIX_FMT_SDE_ABGR_1555 \
++	v4l2_fourcc('A', 'B', '1', '5')
++#define V4L2_PIX_FMT_SDE_BGRA_5551 \
++	v4l2_fourcc('B', 'A', '1', '5')
++#define V4L2_PIX_FMT_SDE_BGRX_5551 \
++	v4l2_fourcc('B', 'X', '1', '5')
++#define V4L2_PIX_FMT_SDE_RGBX_5551 \
++	v4l2_fourcc('R', 'X', '1', '5')
++#define V4L2_PIX_FMT_SDE_XBGR_1555 \
++	v4l2_fourcc('X', 'B', '1', '5')
++#define V4L2_PIX_FMT_SDE_RGBA_4444 \
++	v4l2_fourcc('R', 'A', '1', '2')
++#define V4L2_PIX_FMT_SDE_BGRA_4444 \
++	v4l2_fourcc('b', 'A', '1', '2')
++#define V4L2_PIX_FMT_SDE_ABGR_4444 \
++	v4l2_fourcc('A', 'B', '1', '2')
++#define V4L2_PIX_FMT_SDE_RGBX_4444 \
++	v4l2_fourcc('R', 'X', '1', '2')
++#define V4L2_PIX_FMT_SDE_BGRX_4444 \
++	v4l2_fourcc('B', 'X', '1', '2')
++#define V4L2_PIX_FMT_SDE_XBGR_4444 \
++	v4l2_fourcc('X', 'B', '1', '2')
++#define V4L2_PIX_FMT_SDE_BGR_565 \
++	v4l2_fourcc('B', 'G', '1', '6')
++#define V4L2_PIX_FMT_SDE_Y_CR_CB_GH2V2 \
++	v4l2_fourcc('Y', 'U', '4', '2')
++#define V4L2_PIX_FMT_SDE_Y_CBCR_H1V2 \
++	v4l2_fourcc('N', 'H', '1', '6')
++#define V4L2_PIX_FMT_SDE_Y_CRCB_H1V2 \
++	v4l2_fourcc('N', 'H', '6', '1')
++#define V4L2_PIX_FMT_SDE_Y_CBCR_H2V2_VENUS \
++	v4l2_fourcc('Q', 'N', 'V', '2')
++#define V4L2_PIX_FMT_SDE_Y_CRCB_H2V2_VENUS \
++	v4l2_fourcc('Q', 'N', 'V', '1')
++#define V4L2_PIX_FMT_SDE_RGBX_8888_UBWC \
++	v4l2_fourcc('Q', 'X', 'B', '4')
++#define V4L2_PIX_FMT_SDE_RGB_565_UBWC \
++	v4l2_fourcc('Q', 'R', 'G', '6')
++#define V4L2_PIX_FMT_SDE_RGBA_1010102 \
++	v4l2_fourcc('A', 'B', '3', '0')
++#define V4L2_PIX_FMT_SDE_RGBX_1010102 \
++	v4l2_fourcc('X', 'B', '3', '0')
++#define V4L2_PIX_FMT_SDE_ARGB_2101010 \
++	v4l2_fourcc('A', 'R', '3', '0')
++#define V4L2_PIX_FMT_SDE_XRGB_2101010 \
++	v4l2_fourcc('X', 'R', '3', '0')
++#define V4L2_PIX_FMT_SDE_BGRA_1010102 \
++	v4l2_fourcc('B', 'A', '3', '0')
++#define V4L2_PIX_FMT_SDE_BGRX_1010102 \
++	v4l2_fourcc('B', 'X', '3', '0')
++#define V4L2_PIX_FMT_SDE_ABGR_2101010 \
++	v4l2_fourcc('R', 'A', '3', '0')
++#define V4L2_PIX_FMT_SDE_XBGR_2101010 \
++	v4l2_fourcc('R', 'X', '3', '0')
++#define V4L2_PIX_FMT_SDE_RGBA_1010102_UBWC \
++	v4l2_fourcc('Q', 'R', 'B', 'A')
++#define V4L2_PIX_FMT_SDE_RGBX_1010102_UBWC \
++	v4l2_fourcc('Q', 'X', 'B', 'A')
++#define V4L2_PIX_FMT_SDE_Y_CBCR_H2V2_TP10 \
++	v4l2_fourcc('T', 'P', '1', '0')
++#define V4L2_PIX_FMT_SDE_Y_CBCR_H2V2_P010 \
++	v4l2_fourcc('P', '0', '1', '0')
++#define V4L2_PIX_FMT_SDE_Y_CBCR_H2V2_P010_VENUS \
++	v4l2_fourcc('Q', 'P', '1', '0')
++
++/* Vendor buffer flags (Linux 4.9 CAF videodev2.h additions). */
++#define V4L2_QCOM_BUF_END_OF_SUBFRAME		0x00000080
++#define V4L2_QCOM_BUF_FLAG_CODECCONFIG		0x00020000
++#define V4L2_QCOM_BUF_FLAG_EOSEQ		0x00040000
++#define V4L2_QCOM_BUF_TIMESTAMP_INVALID		0x00080000
++#define V4L2_MSM_BUF_FLAG_MBAFF			0x00000200
++#define V4L2_QCOM_BUF_FLAG_DECODEONLY		0x00200000
++#define V4L2_QCOM_BUF_DATA_CORRUPT		0x00400000
++#define V4L2_QCOM_BUF_DROP_FRAME		0x00800000
++#define V4L2_QCOM_BUF_INPUT_UNSUPPORTED		0x01000000
++#define V4L2_QCOM_BUF_FLAG_EOS			0x02000000
++#define V4L2_QCOM_BUF_FLAG_READONLY		0x04000000
++#define V4L2_MSM_VIDC_BUF_START_CODE_NOT_FOUND	0x08000000
++#define V4L2_MSM_BUF_FLAG_YUV_601_709_CLAMP	0x10000000
++#define V4L2_QCOM_BUF_FLAG_PERF_MODE		0x20000000
++#define V4L2_MSM_BUF_FLAG_DEFER			0x40000000
++#define V4L2_QCOM_BUF_FLAG_IDRFRAME		0x80000000
++
++/* Vendor decoder commands (Linux 4.9 CAF videodev2.h additions). */
++#define V4L2_QCOM_CMD_FLUSH      (4)
++#define V4L2_DEC_QCOM_CMD_RECONFIG_HINT  (5)
++#define V4L2_QCOM_CMD_SESSION_CONTINUE (6)
++#define V4L2_QCOM_CMD_FLUSH_OUTPUT  (1 << 0)
++#define V4L2_QCOM_CMD_FLUSH_CAPTURE (1 << 1)
++
++/* Vendor event flags and events (Linux 4.9 CAF videodev2.h additions). */
++#define V4L2_EVENT_BITDEPTH_FLAG	0x1
++#define V4L2_EVENT_PICSTRUCT_FLAG	0x2
++#define V4L2_EVENT_COLOUR_SPACE_FLAG    0x4
++#define V4L2_EVENT_MSM_VIDC_START	(V4L2_EVENT_PRIVATE_START + 0x00001000)
++#define V4L2_EVENT_MSM_VIDC_FLUSH_DONE	(V4L2_EVENT_MSM_VIDC_START + 1)
++#define V4L2_EVENT_MSM_VIDC_PORT_SETTINGS_CHANGED_SUFFICIENT	\
++		(V4L2_EVENT_MSM_VIDC_START + 2)
++#define V4L2_EVENT_MSM_VIDC_PORT_SETTINGS_CHANGED_INSUFFICIENT	\
++		(V4L2_EVENT_MSM_VIDC_START + 3)
++#define V4L2_EVENT_MSM_VIDC_PORT_SETTINGS_BITDEPTH_CHANGED_INSUFFICIENT \
++		(V4L2_EVENT_MSM_VIDC_START + 4)
++#define V4L2_EVENT_MSM_VIDC_SYS_ERROR	(V4L2_EVENT_MSM_VIDC_START + 5)
++#define V4L2_EVENT_MSM_VIDC_RELEASE_BUFFER_REFERENCE \
++		(V4L2_EVENT_MSM_VIDC_START + 6)
++#define V4L2_EVENT_MSM_VIDC_RELEASE_UNQUEUED_BUFFER \
++		(V4L2_EVENT_MSM_VIDC_START + 7)
++#define V4L2_EVENT_MSM_VIDC_HW_OVERLOAD (V4L2_EVENT_MSM_VIDC_START + 8)
++#define V4L2_EVENT_MSM_VIDC_MAX_CLIENTS (V4L2_EVENT_MSM_VIDC_START + 9)
++#define V4L2_EVENT_MSM_VIDC_HW_UNSUPPORTED (V4L2_EVENT_MSM_VIDC_START + 10)
++#define V4L2_EVENT_MSM_VIDC_REGISTER_BUFFER_DONE \
++		(V4L2_EVENT_MSM_VIDC_START + 11)
++#define V4L2_EVENT_MSM_VIDC_UNREGISTER_BUFFER_DONE \
++		(V4L2_EVENT_MSM_VIDC_START + 12)
++
++
++/*  MPEG-class control IDs specific to the msm_vidc driver */
++#define V4L2_CID_MPEG_MSM_VIDC_BASE		(V4L2_CTRL_CLASS_MPEG | 0x2000)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PICTYPE_DEC_MODE \
++			(V4L2_CID_MPEG_MSM_VIDC_BASE+0)
++enum v4l2_mpeg_vidc_video_pictype_dec_mode {
++	V4L2_MPEG_VIDC_VIDEO_PICTYPE_DECODE_OFF = 0,
++	V4L2_MPEG_VIDC_VIDEO_PICTYPE_DECODE_ON = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_KEEP_ASPECT_RATIO \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE+1)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_STREAM_FORMAT   (V4L2_CID_MPEG_MSM_VIDC_BASE+2)
++enum v4l2_mpeg_vidc_video_stream_format {
++	V4L2_MPEG_VIDC_VIDEO_NAL_FORMAT_STARTCODES         = 0,
++	V4L2_MPEG_VIDC_VIDEO_NAL_FORMAT_ONE_NAL_PER_BUFFER = 1,
++	V4L2_MPEG_VIDC_VIDEO_NAL_FORMAT_ONE_BYTE_LENGTH    = 2,
++	V4L2_MPEG_VIDC_VIDEO_NAL_FORMAT_TWO_BYTE_LENGTH    = 3,
++	V4L2_MPEG_VIDC_VIDEO_NAL_FORMAT_FOUR_BYTE_LENGTH   = 4,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_OUTPUT_ORDER   (V4L2_CID_MPEG_MSM_VIDC_BASE+3)
++enum v4l2_mpeg_vidc_video_output_order {
++	V4L2_MPEG_VIDC_VIDEO_OUTPUT_ORDER_DISPLAY         = 0,
++	V4L2_MPEG_VIDC_VIDEO_OUTPUT_ORDER_DECODE          = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FRAME_RATE   (V4L2_CID_MPEG_MSM_VIDC_BASE+4)
++#define V4L2_CID_MPEG_VIDC_VIDEO_IDR_PERIOD   (V4L2_CID_MPEG_MSM_VIDC_BASE+5)
++#define V4L2_CID_MPEG_VIDC_VIDEO_NUM_P_FRAMES (V4L2_CID_MPEG_MSM_VIDC_BASE+6)
++#define V4L2_CID_MPEG_VIDC_VIDEO_NUM_B_FRAMES (V4L2_CID_MPEG_MSM_VIDC_BASE+7)
++#define V4L2_CID_MPEG_VIDC_VIDEO_REQUEST_IFRAME (V4L2_CID_MPEG_MSM_VIDC_BASE+8)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL (V4L2_CID_MPEG_MSM_VIDC_BASE+9)
++enum v4l2_mpeg_vidc_video_rate_control {
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_OFF = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_VBR_VFR = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_VBR_CFR = 2,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_CBR_VFR = 3,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_CBR_CFR = 4,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_CFR = 5,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_VFR = 6,
++	V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_CQ = 7,
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_CFR	\
++			V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_CFR
++#define V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_VFR	\
++			V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_MBR_VFR
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_ROTATION (V4L2_CID_MPEG_MSM_VIDC_BASE+10)
++enum v4l2_mpeg_vidc_video_rotation {
++	V4L2_CID_MPEG_VIDC_VIDEO_ROTATION_NONE = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_ROTATION_90 = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_ROTATION_180 = 2,
++	V4L2_CID_MPEG_VIDC_VIDEO_ROTATION_270 = 3,
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_CABAC_MODEL \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE+11)
++enum v4l2_mpeg_vidc_h264_cabac_model {
++	V4L2_CID_MPEG_VIDC_VIDEO_H264_CABAC_MODEL_0 = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_H264_CABAC_MODEL_1 = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_H264_CABAC_MODEL_2 = 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE+12)
++enum v4l2_mpeg_vidc_video_intra_refresh_mode {
++	V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_NONE = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_CYCLIC = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_RANDOM = 2,
++	V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_ADAPTIVE = 3,
++	V4L2_CID_MPEG_VIDC_VIDEO_INTRA_REFRESH_CYCLIC_ADAPTIVE = 4,
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_IR_MBS (V4L2_CID_MPEG_MSM_VIDC_BASE+13)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_AU_DELIMITER \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 14)
++enum v4l2_mpeg_vidc_video_au_delimiter {
++	V4L2_MPEG_VIDC_VIDEO_AU_DELIMITER_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_AU_DELIMITER_ENABLED = 1
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_SYNC_FRAME_DECODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 15)
++enum v4l2_mpeg_vidc_video_sync_frame_decode {
++	V4L2_MPEG_VIDC_VIDEO_SYNC_FRAME_DECODE_DISABLE = 0,
++	V4L2_MPEG_VIDC_VIDEO_SYNC_FRAME_DECODE_ENABLE = 1
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_SECURE (V4L2_CID_MPEG_MSM_VIDC_BASE+16)
++#define V4L2_CID_MPEG_VIDC_VIDEO_EXTRADATA \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 17)
++enum v4l2_mpeg_vidc_extradata {
++	V4L2_MPEG_VIDC_EXTRADATA_NONE = 0,
++	V4L2_MPEG_VIDC_EXTRADATA_MB_QUANTIZATION = 1,
++	V4L2_MPEG_VIDC_EXTRADATA_INTERLACE_VIDEO = 2,
++	V4L2_MPEG_VIDC_EXTRADATA_VC1_FRAMEDISP = 3,
++	V4L2_MPEG_VIDC_EXTRADATA_VC1_SEQDISP = 4,
++	V4L2_MPEG_VIDC_EXTRADATA_TIMESTAMP = 5,
++	V4L2_MPEG_VIDC_EXTRADATA_S3D_FRAME_PACKING = 6,
++	V4L2_MPEG_VIDC_EXTRADATA_FRAME_RATE = 7,
++	V4L2_MPEG_VIDC_EXTRADATA_PANSCAN_WINDOW = 8,
++	V4L2_MPEG_VIDC_EXTRADATA_RECOVERY_POINT_SEI = 9,
++	V4L2_MPEG_VIDC_EXTRADATA_MULTISLICE_INFO = 10,
++	V4L2_MPEG_VIDC_EXTRADATA_NUM_CONCEALED_MB = 11,
++	V4L2_MPEG_VIDC_EXTRADATA_METADATA_FILLER = 12,
++	V4L2_MPEG_VIDC_EXTRADATA_INPUT_CROP = 13,
++	V4L2_MPEG_VIDC_EXTRADATA_DIGITAL_ZOOM = 14,
++	V4L2_MPEG_VIDC_EXTRADATA_ASPECT_RATIO = 15,
++	V4L2_MPEG_VIDC_EXTRADATA_MPEG2_SEQDISP = 16,
++	V4L2_MPEG_VIDC_EXTRADATA_STREAM_USERDATA = 17,
++	V4L2_MPEG_VIDC_EXTRADATA_FRAME_QP = 18,
++	V4L2_MPEG_VIDC_EXTRADATA_FRAME_BITS_INFO = 19,
++	V4L2_MPEG_VIDC_EXTRADATA_LTR = 20,
++	V4L2_MPEG_VIDC_EXTRADATA_METADATA_MBI = 21,
++	V4L2_MPEG_VIDC_EXTRADATA_VQZIP_SEI = 22,
++	V4L2_MPEG_VIDC_EXTRADATA_YUV_STATS = 23,
++	V4L2_MPEG_VIDC_EXTRADATA_ROI_QP = 24,
++#define V4L2_MPEG_VIDC_EXTRADATA_OUTPUT_CROP \
++	V4L2_MPEG_VIDC_EXTRADATA_OUTPUT_CROP
++	V4L2_MPEG_VIDC_EXTRADATA_OUTPUT_CROP = 25,
++#define V4L2_MPEG_VIDC_EXTRADATA_DISPLAY_COLOUR_SEI \
++	V4L2_MPEG_VIDC_EXTRADATA_DISPLAY_COLOUR_SEI
++	V4L2_MPEG_VIDC_EXTRADATA_DISPLAY_COLOUR_SEI = 26,
++#define V4L2_MPEG_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI \
++	V4L2_MPEG_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI
++	V4L2_MPEG_VIDC_EXTRADATA_CONTENT_LIGHT_LEVEL_SEI = 27,
++#define V4L2_MPEG_VIDC_EXTRADATA_PQ_INFO \
++	V4L2_MPEG_VIDC_EXTRADATA_PQ_INFO
++	V4L2_MPEG_VIDC_EXTRADATA_PQ_INFO = 28,
++#define V4L2_MPEG_VIDC_EXTRADATA_VUI_DISPLAY \
++	V4L2_MPEG_VIDC_EXTRADATA_VUI_DISPLAY
++	V4L2_MPEG_VIDC_EXTRADATA_VUI_DISPLAY = 29,
++#define V4L2_MPEG_VIDC_EXTRADATA_VPX_COLORSPACE \
++	V4L2_MPEG_VIDC_EXTRADATA_VPX_COLORSPACE
++	V4L2_MPEG_VIDC_EXTRADATA_VPX_COLORSPACE = 30,
++#define V4L2_MPEG_VIDC_EXTRADATA_UBWC_CR_STATS_INFO \
++	V4L2_MPEG_VIDC_EXTRADATA_UBWC_CR_STATS_INFO
++	V4L2_MPEG_VIDC_EXTRADATA_UBWC_CR_STATS_INFO = 31,
++#define V4L2_MPEG_VIDC_EXTRADATA_ENC_FRAME_QP \
++	V4L2_MPEG_VIDC_EXTRADATA_ENC_FRAME_QP
++	V4L2_MPEG_VIDC_EXTRADATA_ENC_FRAME_QP = 32,
++};
++
++#define V4L2_CID_MPEG_VIDEO_MULTI_SLICE_DELIVERY_MODE	\
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 18)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VUI_TIMING_INFO \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 19)
++enum v4l2_mpeg_vidc_video_vui_timing_info {
++	V4L2_MPEG_VIDC_VIDEO_VUI_TIMING_INFO_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_VUI_TIMING_INFO_ENABLED = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VP8_PROFILE_LEVEL \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 20)
++enum v4l2_mpeg_vidc_video_vp8_profile_level {
++	V4L2_MPEG_VIDC_VIDEO_VP8_UNUSED,
++	V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_0,
++	V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_1,
++	V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_2,
++	V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_3,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PRESERVE_TEXT_QUALITY \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 21)
++enum v4l2_mpeg_vidc_video_preserve_text_quality {
++	V4L2_MPEG_VIDC_VIDEO_PRESERVE_TEXT_QUALITY_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_PRESERVE_TEXT_QUALITY_ENABLED = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_STREAM_OUTPUT_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 22)
++enum v4l2_mpeg_vidc_video_decoder_multi_stream {
++	V4L2_CID_MPEG_VIDC_VIDEO_STREAM_OUTPUT_PRIMARY = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_STREAM_OUTPUT_SECONDARY = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MPEG2_LEVEL	(V4L2_CID_MPEG_MSM_VIDC_BASE+23)
++enum v4l2_mpeg_vidc_video_mpeg2_level {
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_0	= 0,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_1	= 1,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_2	= 2,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_3	= 3,
++};
++#define V4L2_CID_MPEG_VIDC_VIDEO_MPEG2_PROFILE	(V4L2_CID_MPEG_MSM_VIDC_BASE+24)
++enum v4l2_mpeg_vidc_video_mpeg2_profile {
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_SIMPLE		= 0,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_MAIN			= 1,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_422			= 2,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_SNR_SCALABLE		= 3,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_SPATIAL_SCALABLE	= 4,
++	V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_HIGH			= 5,
++};
++
++enum v4l2_mpeg_vidc_video_mvc_layout {
++	V4L2_MPEG_VIDC_VIDEO_MVC_SEQUENTIAL = 0,
++	V4L2_MPEG_VIDC_VIDEO_MVC_TOP_BOTTOM = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_CONCEAL_COLOR \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 25)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_LTRMODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 26)
++
++enum v4l2_mpeg_vidc_video_ltrmode {
++	V4L2_MPEG_VIDC_VIDEO_LTR_MODE_DISABLE = 0,
++	V4L2_MPEG_VIDC_VIDEO_LTR_MODE_MANUAL = 1,
++	V4L2_MPEG_VIDC_VIDEO_LTR_MODE_PERIODIC = 2
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_LTRCOUNT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 27)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_USELTRFRAME \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 28)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MARKLTRFRAME \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 29)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_HIER_P_NUM_LAYERS \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 30)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_ALLOC_MODE_OUTPUT       \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE+31)
++enum v4l2_mpeg_vidc_video_alloc_mode_type {
++	V4L2_MPEG_VIDC_VIDEO_STATIC = 0,
++	V4L2_MPEG_VIDC_VIDEO_RING = 1,
++	V4L2_MPEG_VIDC_VIDEO_DYNAMIC = 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_X_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 32)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PFRAME_X_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 33)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BFRAME_X_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 34)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_Y_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 35)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PFRAME_Y_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 36)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BFRAME_Y_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 37)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VPX_ERROR_RESILIENCE \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 38)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BUFFER_SIZE_LIMIT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 39)
++
++enum vl42_mpeg_vidc_video_vpx_error_resilience {
++	V4L2_MPEG_VIDC_VIDEO_VPX_ERROR_RESILIENCE_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_VPX_ERROR_RESILIENCE_ENABLED = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_HEVC_PROFILE \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 40)
++enum v4l2_mpeg_vidc_video_hevc_profile {
++	V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN			= 0,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN10		= 1,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN_STILL_PIC	= 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_HEVC_TIER_LEVEL \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 41)
++enum v4l2_mpeg_vidc_video_hevc_level {
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_1	= 0,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_1	= 1,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_2	= 2,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_2	= 3,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_2_1	= 4,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_2_1	= 5,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_3	= 6,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_3	= 7,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_3_1	= 8,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_3_1	= 9,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_4	= 10,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_4	= 11,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_4_1	= 12,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_4_1	= 13,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_5	= 14,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_5	= 15,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_5_1	= 16,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_5_1	= 17,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_5_2	= 18,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_5_2	= 19,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_6	= 20,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_6	= 21,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_6_1	= 22,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_6_1	= 23,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_MAIN_TIER_LEVEL_6_2	= 24,
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_HIGH_TIER_LEVEL_6_2	= 25,
++#define V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_UNKNOWN \
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_UNKNOWN
++	V4L2_MPEG_VIDC_VIDEO_HEVC_LEVEL_UNKNOWN = 26,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_HIER_B_NUM_LAYERS \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 42)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_HYBRID_HIERP_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 43)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_DPB_COLOR_FORMAT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 44)
++
++enum v4l2_mpeg_vidc_video_dpb_color_format {
++	V4L2_MPEG_VIDC_VIDEO_DPB_COLOR_FMT_NONE = 0,
++	V4L2_MPEG_VIDC_VIDEO_DPB_COLOR_FMT_UBWC = 1,
++	V4L2_MPEG_VIDC_VIDEO_DPB_COLOR_FMT_TP10_UBWC = 2
++};
++
++#define V4L2_CID_VIDC_QBUF_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 45)
++enum v4l2_vidc_qbuf_mode {
++	V4L2_VIDC_QBUF_STANDARD = 0,
++	V4L2_VIDC_QBUF_BATCHED = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MAX_HIERP_LAYERS \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 46)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BASELAYER_ID \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 47)
++
++#define V4L2_CID_MPEG_VIDC_VENC_PARAM_SAR_WIDTH \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 48)
++
++#define V4L2_CID_MPEG_VIDC_VENC_PARAM_SAR_HEIGHT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 49)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VQZIP_SEI	\
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 50)
++
++enum v4l2_mpeg_vidc_video_vqzip_sei_enable {
++	V4L2_CID_MPEG_VIDC_VIDEO_VQZIP_SEI_DISABLE	= 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_VQZIP_SEI_ENABLE	= 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VENC_PARAM_LAYER_BITRATE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 51)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PRIORITY \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 52)
++
++enum v4l2_mpeg_vidc_video_priority {
++	V4L2_MPEG_VIDC_VIDEO_PRIORITY_REALTIME_ENABLE = 0,
++	V4L2_MPEG_VIDC_VIDEO_PRIORITY_REALTIME_DISABLE = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_OPERATING_RATE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 53)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VENC_BITRATE_TYPE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 54)
++
++enum v4l2_mpeg_vidc_video_venc_bitrate_type_enable {
++	V4L2_CID_MPEG_VIDC_VIDEO_VENC_BITRATE_DISABLE	= 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_VENC_BITRATE_ENABLE	= 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VPE_CSC \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 55)
++
++enum v4l2_cid_mpeg_vidc_video_vpe_csc_type_enable {
++	V4L2_CID_MPEG_VIDC_VIDEO_VPE_CSC_DISABLE  = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_VPE_CSC_ENABLE   = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_LOWLATENCY_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 56)
++
++enum v4l2_mpeg_vidc_video_lowlatency_mode {
++	V4L2_CID_MPEG_VIDC_VIDEO_LOWLATENCY_DISABLE     = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_LOWLATENCY_ENABLE      = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BLUR_WIDTH \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 57)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_BLUR_HEIGHT \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 58)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_TRANSFORM_8x8 \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 59)
++enum v4l2_mpeg_vidc_video_h264_transform_8x8 {
++	V4L2_MPEG_VIDC_VIDEO_H264_TRANSFORM_8x8_DISABLE = 0,
++	V4L2_MPEG_VIDC_VIDEO_H264_TRANSFORM_8x8_ENABLE = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_COLOR_SPACE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 60)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FULL_RANGE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 61)
++
++enum v4l2_cid_mpeg_vidc_video_full_range {
++	V4L2_CID_MPEG_VIDC_VIDEO_FULL_RANGE_DISABLE = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_FULL_RANGE_ENABLE = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_TRANSFER_CHARS \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 62)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MATRIX_COEFFS \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 63)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_SIZE_TYPE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 64)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_LAYER_ID \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 65)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VP9_PROFILE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 66)
++enum v4l2_mpeg_vidc_video_vp9_profile {
++	V4L2_MPEG_VIDC_VIDEO_VP9_PROFILE_UNUSED = 0,
++	V4L2_MPEG_VIDC_VIDEO_VP9_PROFILE_P0 = 1,
++	V4L2_MPEG_VIDC_VIDEO_VP9_PROFILE_P2_10 = 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VP9_LEVEL \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 67)
++enum v4l2_mpeg_vidc_video_vp9_level {
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_UNUSED = 0,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_1 = 1,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_11 = 2,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_2 = 3,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_21 = 4,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_3 = 5,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_31 = 6,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_4 = 7,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_41 = 8,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_5 = 9,
++	V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_51 = 10,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MB_ERROR_MAP_REPORTING \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 68)
++#define V4L2_CID_MPEG_VIDC_VIDEO_CONTINUE_DATA_TRANSFER \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 69)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_ALLOC_MODE_INPUT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 70)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FRAME_ASSEMBLY	\
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 71)
++enum v4l2_mpeg_vidc_video_assembly {
++	V4L2_MPEG_VIDC_FRAME_ASSEMBLY_DISABLE = 0,
++	V4L2_MPEG_VIDC_FRAME_ASSEMBLY_ENABLE = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H263_PROFILE\
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 72)
++enum v4l2_mpeg_vidc_video_h263_profile {
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_BASELINE = 0,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_H320CODING	= 1,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_BACKWARDCOMPATIBLE = 2,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_ISWV2 = 3,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_ISWV3 = 4,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_HIGHCOMPRESSION = 5,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_INTERNET = 6,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_INTERLACE = 7,
++	V4L2_MPEG_VIDC_VIDEO_H263_PROFILE_HIGHLATENCY = 8,
++};
++
++#define V4L2_CID_MPEG_VIDEO_MIN_QP_PACKED \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 97)
++#define V4L2_CID_MPEG_VIDEO_MAX_QP_PACKED \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 98)
++#define V4L2_CID_MPEG_VIDC_VIDEO_I_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 99)
++#define V4L2_CID_MPEG_VIDC_VIDEO_P_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 100)
++#define V4L2_CID_MPEG_VIDC_VIDEO_B_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 101)
++#define V4L2_CID_MPEG_VIDC_VIDEO_I_FRAME_QP_MIN \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 102)
++#define V4L2_CID_MPEG_VIDC_VIDEO_P_FRAME_QP_MIN \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 103)
++#define V4L2_CID_MPEG_VIDC_VIDEO_B_FRAME_QP_MIN \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 104)
++#define V4L2_CID_MPEG_VIDC_VIDEO_I_FRAME_QP_MAX \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 105)
++#define V4L2_CID_MPEG_VIDC_VIDEO_P_FRAME_QP_MAX \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 106)
++#define V4L2_CID_MPEG_VIDC_VIDEO_B_FRAME_QP_MAX \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 107)
++#define V4L2_CID_MPEG_VIDC_VIDEO_QP_MASK \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 108)
++
++enum v4l2_mpeg_vidc_video_venc_iframesize_type {
++	V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_SIZE_DEFAULT,
++	V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_SIZE_MEDIUM,
++	V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_SIZE_HUGE,
++	V4L2_CID_MPEG_VIDC_VIDEO_IFRAME_SIZE_UNLIMITED,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_CONCEAL_COLOR_8BIT	\
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 109)
++#define V4L2_CID_MPEG_VIDC_VIDEO_CONCEAL_COLOR_10BIT \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 110)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_TME_PROFILE  \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 111)
++
++enum v4l2_mpeg_vidc_video_tme_profile {
++	V4L2_MPEG_VIDC_VIDEO_TME_PROFILE_0 = 0,
++	V4L2_MPEG_VIDC_VIDEO_TME_PROFILE_1 = 1,
++	V4L2_MPEG_VIDC_VIDEO_TME_PROFILE_2 = 2,
++	V4L2_MPEG_VIDC_VIDEO_TME_PROFILE_3 = 3,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_TME_LEVEL \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 112)
++
++enum v4l2_mpeg_vidc_video_tme_level {
++	V4L2_MPEG_VIDC_VIDEO_TME_LEVEL_INTEGER = 0,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_TME_PAYLOAD_VERSION  \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 113)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VPE_CSC_CUSTOM_MATRIX \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 114)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FLIP (V4L2_CID_MPEG_MSM_VIDC_BASE + 115)
++enum v4l2_mpeg_vidc_video_flip {
++	V4L2_CID_MPEG_VIDC_VIDEO_FLIP_NONE = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_FLIP_HORI = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_FLIP_VERT = 2,
++	V4L2_CID_MPEG_VIDC_VIDEO_FLIP_BOTH = 3,
++};
++
++/* HDR SEI INFO related control IDs and definitions*/
++#define V4L2_MPEG_VIDC_VENC_HDR_INFO_ENABLED 1
++#define V4L2_MPEG_VIDC_VENC_HDR_INFO_DISABLED 0
++
++#define V4L2_CID_MPEG_VIDC_VENC_HDR_INFO \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 116)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_00 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 117)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_01 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 118)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_10 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 119)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_11 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 120)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_20 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 121)
++#define V4L2_CID_MPEG_VIDC_VENC_RGB_PRIMARY_21 \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 122)
++#define V4L2_CID_MPEG_VIDC_VENC_WHITEPOINT_X \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 123)
++#define V4L2_CID_MPEG_VIDC_VENC_WHITEPOINT_Y \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 124)
++#define V4L2_CID_MPEG_VIDC_VENC_MAX_DISP_LUM \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 125)
++#define V4L2_CID_MPEG_VIDC_VENC_MIN_DISP_LUM \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 126)
++#define V4L2_CID_MPEG_VIDC_VENC_MAX_CLL \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 127)
++#define V4L2_CID_MPEG_VIDC_VENC_MAX_FLL \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 128)
++
++#define V4L2_CID_MPEG_VIDC_SET_PERF_LEVEL \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE + 129)
++enum v4l2_mpeg_vidc_perf_level {
++	V4L2_CID_MPEG_VIDC_PERF_LEVEL_NOMINAL	= 0,
++	V4L2_CID_MPEG_VIDC_PERF_LEVEL_PERFORMANCE	= 1,
++	V4L2_CID_MPEG_VIDC_PERF_LEVEL_TURBO	= 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_AIR_MBS (V4L2_CID_MPEG_MSM_VIDC_BASE + 130)
++#define V4L2_CID_MPEG_VIDC_VIDEO_AIR_REF (V4L2_CID_MPEG_MSM_VIDC_BASE + 131)
++#define V4L2_CID_MPEG_VIDC_VIDEO_CIR_MBS (V4L2_CID_MPEG_MSM_VIDC_BASE + 132)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_VUI_TIMING_INFO \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 135)
++
++#define V4L2_CID_MPEG_VIDEO_MULTI_SLICE_GOB \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 136)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_VUI_BITSTREAM_RESTRICT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 137)
++enum v4l2_mpeg_vidc_video_h264_vui_bitstream_restrict {
++	V4L2_MPEG_VIDC_VIDEO_H264_VUI_BITSTREAM_RESTRICT_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_H264_VUI_BITSTREAM_RESTRICT_ENABLED = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_DEINTERLACE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 138)
++enum v4l2_mpeg_vidc_video_deinterlace {
++	V4L2_CID_MPEG_VIDC_VIDEO_DEINTERLACE_DISABLED = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_DEINTERLACE_ENABLED = 1
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MPEG4_TIME_RESOLUTION \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 139)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_REQUEST_SEQ_HEADER \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 140)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_RATE_CONTROL_TIMESTAMP_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 141)
++enum v4l2_mpeg_vidc_video_rate_control_timestamp_mode {
++	V4L2_MPEG_VIDC_VIDEO_RATE_CONTROL_TIMESTAMP_MODE_HONOR = 0,
++	V4L2_MPEG_VIDC_VIDEO_RATE_CONTROL_TIMESTAMP_MODE_IGNORE = 1,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_ENABLE_INITIAL_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 142)
++enum vl42_mpeg_vidc_video_enable_initial_qp {
++	V4L2_CID_MPEG_VIDC_VIDEO_ENABLE_INITIAL_QP_IFRAME = 0x1,
++	V4L2_CID_MPEG_VIDC_VIDEO_ENABLE_INITIAL_QP_PFRAME = 0x2,
++	V4L2_CID_MPEG_VIDC_VIDEO_ENABLE_INITIAL_QP_BFRAME = 0x4,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_INITIAL_I_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 143)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_INITIAL_P_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 144)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_INITIAL_B_FRAME_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 145)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_NAL_SVC \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 146)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_PERF_MODE	 \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 147)
++enum v4l2_mpeg_vidc_video_perf_mode {
++	V4L2_MPEG_VIDC_VIDEO_PERF_MAX_QUALITY = 1,
++	V4L2_MPEG_VIDC_VIDEO_PERF_POWER_SAVE = 2
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MBI_STATISTICS_MODE	\
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 148)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_CONFIG_QP \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 149)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H264_PIC_ORDER_CNT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 150)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_SCS_THRESHOLD \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 151)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_MVC_BUFFER_LAYOUT \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 152)
++
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_SECURE_SCALING_THRESHOLD \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 153)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_NON_SECURE_OUTPUT2 \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 154)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_VP8_MIN_QP (V4L2_CID_MPEG_MSM_VIDC_BASE + 155)
++#define V4L2_CID_MPEG_VIDC_VIDEO_VP8_MAX_QP (V4L2_CID_MPEG_MSM_VIDC_BASE + 156)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_H263_LEVEL (V4L2_CID_MPEG_MSM_VIDC_BASE + 157)
++enum v4l2_mpeg_vidc_video_h263_level {
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_1_0 = 0,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_2_0 = 1,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_3_0 = 2,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_4_0 = 3,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_4_5 = 4,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_5_0 = 5,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_6_0 = 6,
++	V4L2_MPEG_VIDC_VIDEO_H263_LEVEL_7_0 = 7,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_POST_LOOP_DEBLOCKER_MODE \
++		(V4L2_CID_MPEG_MSM_VIDC_BASE + 158)
++
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_DIVX_FORMAT (V4L2_CID_MPEG_MSM_VIDC_BASE+159)
++
++enum v4l2_mpeg_vidc_video_divx_format_type {
++		V4L2_MPEG_VIDC_VIDEO_DIVX_FORMAT_4 = 0,
++		V4L2_MPEG_VIDC_VIDEO_DIVX_FORMAT_5 = 1,
++		V4L2_MPEG_VIDC_VIDEO_DIVX_FORMAT_6 = 2,
++};
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FRAME_QUALITY \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE+160)
++
++#define V4L2_CID_MPEG_VIDC_IMG_GRID_DIMENSION \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE+161)
++
++#define V4L2_CID_MPEG_VIDC_VIDEO_FRAME_QP \
++	(V4L2_CID_MPEG_MSM_VIDC_BASE+162)
++
++enum v4l2_mpeg_vidc_video_mbi_statistics_mode {
++	V4L2_CID_MPEG_VIDC_VIDEO_MBI_MODE_DEFAULT = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_MBI_MODE_1 = 1,
++	V4L2_CID_MPEG_VIDC_VIDEO_MBI_MODE_2 = 2,
++	V4L2_CID_MPEG_VIDC_VIDEO_MBI_MODE_3 = 3,
++};
++
++enum vl42_mpeg_vidc_video_h264_svc_nal {
++	V4L2_CID_MPEG_VIDC_VIDEO_H264_NAL_SVC_DISABLED = 0,
++	V4L2_CID_MPEG_VIDC_VIDEO_H264_NAL_SVC_ENABLED = 1,
++};
++
++enum v4l2_mpeg_vidc_video_h264_vui_timing_info {
++	V4L2_MPEG_VIDC_VIDEO_H264_VUI_TIMING_INFO_DISABLED = 0,
++	V4L2_MPEG_VIDC_VIDEO_H264_VUI_TIMING_INFO_ENABLED = 1
++};
++
++#endif /* VIDC_V4L2_COMPAT_H */
+diff --git a/mm-video-v4l2/vidc/vdec/Android.bp b/mm-video-v4l2/vidc/vdec/Android.bp
+index b677a0e07032cb2a528b1d0926804007a045663a..984fea6b6cad0efe2c20f714d14272be0c67ab29 100644
+--- a/mm-video-v4l2/vidc/vdec/Android.bp
++++ b/mm-video-v4l2/vidc/vdec/Android.bp
+@@ -25,7 +25,6 @@ cc_library_shared {
+ 
+     include_dirs: [
+         "system/memory/libion/include",
+-        "system/memory/libion/kernel-headers",
+     ],
+ 
+     header_libs: [
+diff --git a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+index 637b9b3c9b88416b0ae5d3d57acce23da7b75fca..9254e16e68a71f0ec485e4550fa83992b05e6a87 100644
+--- a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
++++ b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+@@ -68,7 +68,7 @@ extern "C" {
+ #define LOG_TAG "OMX-VDEC-1080P"
+ 
+ #ifdef USE_ION
+-#include <linux/msm_ion.h>
++#include "vidc_ion_compat.h"
+ //#include <binder/MemoryHeapIon.h>
+ //#else
+ #endif
+@@ -418,7 +418,7 @@ struct vdec_framerate {
+ #ifdef USE_ION
+ struct vdec_ion {
+     int ion_device_fd;
+-    struct ion_fd_data fd_ion_data;
++    struct vidc_ion_fd_data fd_ion_data;
+     struct ion_allocation_data ion_alloc_data;
+ };
+ #endif
+@@ -955,7 +955,7 @@ class omx_vdec: public qc_omx_component
+ #ifdef USE_ION
+         int alloc_map_ion_memory(OMX_U32 buffer_size,
+                 OMX_U32 alignment, struct ion_allocation_data *alloc_data,
+-                struct ion_fd_data *fd_data,int flag);
++                struct vidc_ion_fd_data *fd_data,int flag);
+         void free_ion_memory(struct vdec_ion *buf_ion_info);
+ #endif
+ 
+@@ -1294,10 +1294,10 @@ class omx_vdec: public qc_omx_component
+                 int pmem_fd[MAX_COUNT];
+                 OMX_ERRORTYPE cache_ops(unsigned int index, unsigned int cmd);
+                 inline OMX_ERRORTYPE cache_clean_buffer(unsigned int index) {
+-                    return cache_ops(index, ION_IOC_CLEAN_CACHES);
++                    return cache_ops(index, VIDC_ION_CACHE_CLEAN);
+                 }
+                 OMX_ERRORTYPE cache_clean_invalidate_buffer(unsigned int index) {
+-                    return cache_ops(index, ION_IOC_CLEAN_INV_CACHES);
++                    return cache_ops(index, VIDC_ION_CACHE_CLEAN_INVALIDATE);
+                 }
+         };
+         allocate_color_convert_buf client_buffers;
+diff --git a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+index 0352472f2135d540bbdf7057afccc0f09208bfb6..38e692aff182745ef067e8555cba62a8dcf98f69 100644
+--- a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
++++ b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+@@ -126,13 +126,13 @@ extern "C" {
+ #ifdef SLAVE_SIDE_CP
+ #define MEM_HEAP_ID ION_CP_MM_HEAP_ID
+ #define SECURE_ALIGN SZ_1M
+-#define SECURE_FLAGS_INPUT_BUFFER ION_SECURE
+-#define SECURE_FLAGS_OUTPUT_BUFFER ION_SECURE
++#define SECURE_FLAGS_INPUT_BUFFER ION_FLAG_SECURE
++#define SECURE_FLAGS_OUTPUT_BUFFER ION_FLAG_SECURE
+ #else //MASTER_SIDE_CP
+ #define MEM_HEAP_ID ION_SECURE_HEAP_ID
+ #define SECURE_ALIGN SZ_4K
+-#define SECURE_FLAGS_INPUT_BUFFER (ION_SECURE | ION_FLAG_CP_BITSTREAM)
+-#define SECURE_FLAGS_OUTPUT_BUFFER (ION_SECURE | ION_FLAG_CP_PIXEL)
++#define SECURE_FLAGS_INPUT_BUFFER (ION_FLAG_SECURE | ION_FLAG_CP_BITSTREAM)
++#define SECURE_FLAGS_OUTPUT_BUFFER (ION_FLAG_SECURE | ION_FLAG_CP_PIXEL)
+ #endif
+ 
+ #define LUMINANCE_DIV_FACTOR 10000.0
+@@ -5738,7 +5738,7 @@ OMX_ERRORTYPE omx_vdec::allocate_extradata()
+ {
+ #ifdef USE_ION
+     if (drv_ctx.extradata_info.buffer_size) {
+-        if (drv_ctx.extradata_info.ion.ion_alloc_data.handle) {
++        if (drv_ctx.extradata_info.ion.fd_ion_data.fd > 0) {
+             munmap((void *)drv_ctx.extradata_info.uaddr, drv_ctx.extradata_info.size);
+             close(drv_ctx.extradata_info.ion.fd_ion_data.fd);
+             free_ion_memory(&drv_ctx.extradata_info.ion);
+@@ -6722,7 +6722,7 @@ OMX_ERRORTYPE  omx_vdec::allocate_output_buffer(
+ #ifdef USE_ION
+     int ion_device_fd =-1;
+     struct ion_allocation_data ion_alloc_data;
+-    struct ion_fd_data fd_ion_data;
++    struct vidc_ion_fd_data fd_ion_data;
+ #endif
+     OMX_BUFFERHEADERTYPE  **omx_base_address =
+         intermediate?&m_intermediate_out_mem_ptr:&m_out_mem_ptr;
+@@ -9712,32 +9712,29 @@ bool omx_vdec::align_pmem_buffers(int pmem_fd, OMX_U32 buffer_size,
+ #ifdef USE_ION
+ int omx_vdec::alloc_map_ion_memory(OMX_U32 buffer_size,
+         OMX_U32 alignment, struct ion_allocation_data *alloc_data,
+-        struct ion_fd_data *fd_data, int flag)
++        struct vidc_ion_fd_data *fd_data, int flag)
+ {
+     int fd = -EINVAL;
+     int rc = -EINVAL;
+-    int ion_dev_flag;
+-    struct vdec_ion ion_buf_info;
+     if (!alloc_data || buffer_size <= 0 || !fd_data) {
+         DEBUG_PRINT_ERROR("Invalid arguments to alloc_map_ion_memory");
+         return -EINVAL;
+     }
+-    ion_dev_flag = O_RDONLY;
+-    fd = open (MEM_DEVICE, ion_dev_flag);
++    fd = open(MEM_DEVICE, O_RDONLY | O_CLOEXEC);
+     if (fd < 0) {
+         DEBUG_PRINT_ERROR("opening ion device failed with fd = %d", fd);
+         return fd;
+     }
+ 
++    memset(alloc_data, 0, sizeof(*alloc_data));
+     alloc_data->flags = flag;
+-    alloc_data->len = buffer_size;
+-    alloc_data->align = clip2(alignment);
+-    if (alloc_data->align < 4096) {
+-        alloc_data->align = 4096;
++    OMX_U32 align = clip2(alignment);
++    if (align < 4096) {
++        align = 4096;
+     }
+-
+-    alloc_data->heap_id_mask = ION_HEAP(ION_IOMMU_HEAP_ID);
+-    if (secure_mode && (alloc_data->flags & ION_SECURE)) {
++    alloc_data->len = (buffer_size + align - 1) & ~(align - 1);
++    alloc_data->heap_id_mask = ION_HEAP(ION_SYSTEM_HEAP_ID);
++    if (secure_mode && (alloc_data->flags & ION_FLAG_SECURE)) {
+         alloc_data->heap_id_mask = ION_HEAP(MEM_HEAP_ID);
+     }
+ 
+@@ -9746,27 +9743,16 @@ int omx_vdec::alloc_map_ion_memory(OMX_U32 buffer_size,
+         alloc_data->heap_id_mask |= ION_HEAP(ION_SECURE_DISPLAY_HEAP_ID);
+     }
+ 
+-    rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
+-    if (rc || !alloc_data->handle) {
+-        DEBUG_PRINT_ERROR("ION ALLOC memory failed");
+-        alloc_data->handle = 0;
++    rc = ioctl(fd, ION_IOC_ALLOC, alloc_data);
++    if (rc < 0) {
++        DEBUG_PRINT_ERROR("ION ALLOC memory failed rc=%d errno=%d", rc, errno);
++        alloc_data->fd = 0;
++        fd_data->fd = -1;
+         close(fd);
+-        fd = -ENOMEM;
+-        return fd;
++        return -ENOMEM;
+     }
+-    fd_data->handle = alloc_data->handle;
+-    rc = ioctl(fd,ION_IOC_MAP,fd_data);
+-    if (rc) {
+-        DEBUG_PRINT_ERROR("ION MAP failed ");
+-        ion_buf_info.ion_alloc_data = *alloc_data;
+-        ion_buf_info.ion_device_fd = fd;
+-        ion_buf_info.fd_ion_data = *fd_data;
+-        free_ion_memory(&ion_buf_info);
+-        fd_data->fd =-1;
+-        fd = -ENOMEM;
+-        return fd;
+-    }
+-    DEBUG_PRINT_HIGH("Alloc ion memory: fd %d len %d flags %#x mask %#x",
++    fd_data->fd = alloc_data->fd;
++    DEBUG_PRINT_HIGH("Alloc ion memory: dmabuf fd %d len %u flags %#x mask %#x",
+         fd_data->fd, (unsigned int)alloc_data->len,
+         (unsigned int)alloc_data->flags, (unsigned int)alloc_data->heap_id_mask);
+ 
+@@ -9775,24 +9761,21 @@ int omx_vdec::alloc_map_ion_memory(OMX_U32 buffer_size,
+ 
+ void omx_vdec::free_ion_memory(struct vdec_ion *buf_ion_info)
+ {
+-
+     if (!buf_ion_info) {
+         DEBUG_PRINT_ERROR("ION: free called with invalid fd/allocdata");
+         return;
+     }
+-    DEBUG_PRINT_HIGH("Free ion memory: fd %d len %d flags %#x mask %#x",
++    DEBUG_PRINT_HIGH("Free ion memory: dmabuf fd %d len %u flags %#x mask %#x",
+         buf_ion_info->fd_ion_data.fd,
+         (unsigned int)buf_ion_info->ion_alloc_data.len,
+         (unsigned int)buf_ion_info->ion_alloc_data.flags,
+         (unsigned int)buf_ion_info->ion_alloc_data.heap_id_mask);
+ 
+-    if (ioctl(buf_ion_info->ion_device_fd,ION_IOC_FREE,
+-                &buf_ion_info->ion_alloc_data.handle)) {
+-        DEBUG_PRINT_ERROR("ION: free failed" );
++    if (buf_ion_info->ion_device_fd >= 0) {
++        close(buf_ion_info->ion_device_fd);
+     }
+-    close(buf_ion_info->ion_device_fd);
+     buf_ion_info->ion_device_fd = -1;
+-    buf_ion_info->ion_alloc_data.handle = 0;
++    buf_ion_info->ion_alloc_data.fd = 0;
+     buf_ion_info->fd_ion_data.fd = -1;
+ }
+ #endif
+@@ -12662,28 +12645,32 @@ OMX_ERRORTYPE omx_vdec::allocate_color_convert_buf::cache_ops(
+         return OMX_ErrorBadParameter;
+     }
+ 
+-    struct ion_flush_data flush_data;
+-    struct ion_custom_data custom_data;
+-
+-    memset(&flush_data, 0x0, sizeof(flush_data));
+-    memset(&custom_data, 0x0, sizeof(custom_data));
++    int fd = omx->drv_ctx.op_intermediate_buf_ion_info[index].fd_ion_data.fd;
++    if (fd < 0) {
++        DEBUG_PRINT_ERROR("%s: Invalid dmabuf fd %d", __func__, fd);
++        return OMX_ErrorBadParameter;
++    }
+ 
+-    flush_data.vaddr = pmem_baseaddress[index];
+-    flush_data.fd = omx->drv_ctx.op_intermediate_buf_ion_info[index].fd_ion_data.fd;
+-    flush_data.handle = omx->drv_ctx.op_intermediate_buf_ion_info[index].fd_ion_data.handle;
+-    flush_data.length = buffer_size_req;
+-    custom_data.cmd = cmd;
+-    custom_data.arg = (unsigned long)&flush_data;
++    int ret;
++    const char *op_name;
++    if (cmd == VIDC_ION_CACHE_CLEAN) {
++        op_name = "Clean";
++        ret = vidc_ion_dma_buf_sync(fd, DMA_BUF_SYNC_END | DMA_BUF_SYNC_RW);
++    } else if (cmd == VIDC_ION_CACHE_CLEAN_INVALIDATE) {
++        op_name = "CleanInvalidate";
++        ret = vidc_ion_dma_buf_sync(fd, DMA_BUF_SYNC_END | DMA_BUF_SYNC_RW);
++        if (!ret) {
++            ret = vidc_ion_dma_buf_sync(fd, DMA_BUF_SYNC_START | DMA_BUF_SYNC_RW);
++        }
++    } else {
++        DEBUG_PRINT_ERROR("%s: Unknown cache op %u", __func__, cmd);
++        return OMX_ErrorBadParameter;
++    }
+ 
+-    DEBUG_PRINT_LOW("Cache %s: fd=%d handle=%d va=%p size=%d",
+-            (cmd == ION_IOC_CLEAN_CACHES) ? "Clean" : "Invalidate",
+-            flush_data.fd, flush_data.handle, flush_data.vaddr,
+-            flush_data.length);
+-    int ret = ioctl(omx->drv_ctx.op_intermediate_buf_ion_info[index].ion_device_fd, ION_IOC_CUSTOM, &custom_data);
++    DEBUG_PRINT_LOW("Cache %s: fd=%d va=%p size=%d",
++            op_name, fd, pmem_baseaddress[index], buffer_size_req);
+     if (ret < 0) {
+-        DEBUG_PRINT_ERROR("Cache %s failed: %s\n",
+-                (cmd == ION_IOC_CLEAN_CACHES) ? "Clean" : "Invalidate",
+-                strerror(errno));
++        DEBUG_PRINT_ERROR("Cache %s failed: %s\n", op_name, strerror(errno));
+         return OMX_ErrorUndefined;
+     }
+     return OMX_ErrorNone;
+@@ -13076,14 +13063,19 @@ void omx_vdec::prefetchNewBuffers() {
+             return;
+         }
+ 
+-        struct ion_custom_data *custom_data = (struct ion_custom_data*) malloc(sizeof(*custom_data));
+-        struct ion_prefetch_data *prefetch_data = (struct ion_prefetch_data*) malloc(sizeof(*prefetch_data));
+-        struct ion_prefetch_regions *regions = (struct ion_prefetch_regions*) malloc(sizeof(*regions));
+-        size_t *sizes = (size_t*) malloc(sizeof(size_t) * prefetch_count);
++        struct ion_prefetch_data *prefetch_data =
++                (struct ion_prefetch_data *)calloc(1, sizeof(*prefetch_data));
++        struct ion_prefetch_regions *regions =
++                (struct ion_prefetch_regions *)calloc(1, sizeof(*regions));
++        uint64_t *sizes = (uint64_t *)calloc(prefetch_count, sizeof(*sizes));
+ 
+-        if (custom_data == NULL || prefetch_data == NULL || regions == NULL || sizes == NULL) {
++        if (prefetch_data == NULL || regions == NULL || sizes == NULL) {
+             DEBUG_PRINT_ERROR("prefetch data allocation failed");
+-            goto prefetch_exit;
++            free(sizes);
++            free(regions);
++            free(prefetch_data);
++            close(ion_fd);
++            return;
+         }
+ 
+         for (uint32_t i = 0; i < prefetch_count; i++) {
+@@ -13091,27 +13083,23 @@ void omx_vdec::prefetchNewBuffers() {
+         }
+ 
+         regions[0].nr_sizes = prefetch_count;
+-        regions[0].sizes = sizes;
++        regions[0].sizes = reinterpret_cast<uintptr_t>(sizes);
+         regions[0].vmid = ION_FLAG_CP_PIXEL;
+ 
+         prefetch_data->nr_regions = 1;
+-        prefetch_data->regions = regions;
++        prefetch_data->regions = reinterpret_cast<uintptr_t>(regions);
+         prefetch_data->heap_id = ION_HEAP(ION_SECURE_HEAP_ID);
++        prefetch_data->len = static_cast<__u64>(prefetch_size) * prefetch_count;
+ 
+-        custom_data->cmd = ION_IOC_PREFETCH;
+-        custom_data->arg = (unsigned long )prefetch_data;
+-
+-        rc = ioctl(ion_fd, ION_IOC_CUSTOM, custom_data);
++        rc = ioctl(ion_fd, ION_IOC_PREFETCH, prefetch_data);
+         if (rc) {
+-            DEBUG_PRINT_ERROR("Custom prefetch ioctl failed rc : %d, errno : %d\n", rc, errno);
++            DEBUG_PRINT_ERROR("Prefetch ioctl failed rc : %d, errno : %d\n", rc, errno);
+         }
+ 
+-prefetch_exit:
+         close(ion_fd);
+         free(sizes);
+         free(regions);
+         free(prefetch_data);
+-        free(custom_data);
+     }
+ }
+ 
+diff --git a/mm-video-v4l2/vidc/venc/Android.bp b/mm-video-v4l2/vidc/venc/Android.bp
+index d2d0ff01abe10a16351e0b74da41e18036fd3eef..de2a1c80bfe07e91d09ba506cfc11e4e70c191f0 100644
+--- a/mm-video-v4l2/vidc/venc/Android.bp
++++ b/mm-video-v4l2/vidc/venc/Android.bp
+@@ -24,7 +24,6 @@ cc_library_shared {
+ 
+     include_dirs: [
+         "system/memory/libion/include",
+-        "system/memory/libion/kernel-headers",
+     ],
+ 
+     header_libs: [
+diff --git a/mm-video-v4l2/vidc/venc/inc/omx_video_base.h b/mm-video-v4l2/vidc/venc/inc/omx_video_base.h
+index b2b5c0285fcfd5f964d474ae6c0d09a4c66cfade..86b1b0c8c0cffb634094b0806f36ad52afc0a769 100644
+--- a/mm-video-v4l2/vidc/venc/inc/omx_video_base.h
++++ b/mm-video-v4l2/vidc/venc/inc/omx_video_base.h
+@@ -79,7 +79,7 @@ using namespace android;
+ 
+ #ifdef USE_ION
+ static const char* MEM_DEVICE = "/dev/ion";
+-#define MEM_HEAP_ID ION_IOMMU_HEAP_ID
++#define MEM_HEAP_ID ION_SYSTEM_HEAP_ID
+ #else
+ #error MEM_DEVICE cannot be determined.
+ #endif
+@@ -642,7 +642,7 @@ class omx_video: public qc_omx_component
+ #ifdef USE_ION
+         int alloc_map_ion_memory(int size,
+                                  struct ion_allocation_data *alloc_data,
+-                                 struct ion_fd_data *fd_data,int flag);
++                                 struct vidc_ion_fd_data *fd_data,int flag);
+         void free_ion_memory(struct venc_ion *buf_ion_info);
+ #endif
+ 
+diff --git a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+index 7d70f42568da11eb254ef8b9e9b97e15f75d7f38..4e0957d129f651cc1925d7301df62239c3c9e590 100644
+--- a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
++++ b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+@@ -35,7 +35,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include<stdlib.h>
+ #include <stdio.h>
+ #ifdef USE_ION
+-#include <linux/msm_ion.h>
++#include "vidc_ion_compat.h"
+ #endif
+ 
+ #ifdef _ANDROID_
+@@ -107,7 +107,7 @@ struct venc_debug_cap {
+ #ifdef USE_ION
+ struct venc_ion {
+     int ion_device_fd;
+-    struct ion_fd_data fd_ion_data;
++    struct vidc_ion_fd_data fd_ion_data;
+     struct ion_allocation_data ion_alloc_data;
+ };
+ 
+diff --git a/mm-video-v4l2/vidc/venc/inc/video_encoder_device_v4l2.h b/mm-video-v4l2/vidc/venc/inc/video_encoder_device_v4l2.h
+index 31e93042c60333e492a35fd25306b798b5125465..8c56631337a3f14a69d942d6aa4cbe0dd80748b8 100644
+--- a/mm-video-v4l2/vidc/venc/inc/video_encoder_device_v4l2.h
++++ b/mm-video-v4l2/vidc/venc/inc/video_encoder_device_v4l2.h
+@@ -402,7 +402,7 @@ class venc_dev
+ #ifdef USE_ION
+             int ion_device_fd;
+             struct ion_allocation_data alloc_data;
+-            struct ion_fd_data ion_alloc_fd;
++            struct vidc_ion_fd_data ion_alloc_fd;
+ #endif
+         };
+ 
+diff --git a/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp b/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
+index 8cef0f8527daaa0d2fc795ef345b93cd2fcb1723..3b190bf15ce4e13603f3fd567f640b5b14337dc0 100644
+--- a/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
++++ b/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
+@@ -95,13 +95,13 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #ifdef SLAVE_SIDE_CP
+ #define MEM_HEAP_ID ION_CP_MM_HEAP_ID
+ #define SECURE_ALIGN SZ_1M
+-#define SECURE_FLAGS_INPUT_BUFFER ION_SECURE
+-#define SECURE_FLAGS_OUTPUT_BUFFER ION_SECURE
++#define SECURE_FLAGS_INPUT_BUFFER ION_FLAG_SECURE
++#define SECURE_FLAGS_OUTPUT_BUFFER ION_FLAG_SECURE
+ #else //MASTER_SIDE_CP
+ #define MEM_HEAP_ID ION_SECURE_HEAP_ID
+ #define SECURE_ALIGN SZ_4K
+-#define SECURE_FLAGS_INPUT_BUFFER (ION_SECURE | ION_FLAG_CP_PIXEL)
+-#define SECURE_FLAGS_OUTPUT_BUFFER (ION_SECURE | ION_FLAG_CP_BITSTREAM)
++#define SECURE_FLAGS_INPUT_BUFFER (ION_FLAG_SECURE | ION_FLAG_CP_PIXEL)
++#define SECURE_FLAGS_OUTPUT_BUFFER (ION_FLAG_SECURE | ION_FLAG_CP_BITSTREAM)
+ #endif
+ 
+ // Gralloc flag to indicate UBWC
+@@ -2668,7 +2668,7 @@ OMX_ERRORTYPE  omx_video::use_input_buffer(
+ #ifdef USE_ION
+             m_pInput_ion[i].ion_device_fd =-1;
+             m_pInput_ion[i].fd_ion_data.fd =-1;
+-            m_pInput_ion[i].ion_alloc_data.handle = 0;
++            m_pInput_ion[i].ion_alloc_data.fd = 0;
+ #endif
+         }
+ 
+@@ -2854,7 +2854,7 @@ OMX_ERRORTYPE  omx_video::use_output_buffer(
+ #ifdef USE_ION
+                 m_pOutput_ion[i].ion_device_fd =-1;
+                 m_pOutput_ion[i].fd_ion_data.fd=-1;
+-                m_pOutput_ion[i].ion_alloc_data.handle = 0;
++                m_pOutput_ion[i].ion_alloc_data.fd = 0;
+ #endif
+             }
+         } else {
+@@ -3364,7 +3364,7 @@ OMX_ERRORTYPE  omx_video::allocate_input_buffer(
+ #ifdef USE_ION
+             m_pInput_ion[i].ion_device_fd =-1;
+             m_pInput_ion[i].fd_ion_data.fd =-1;
+-            m_pInput_ion[i].ion_alloc_data.handle = 0;
++            m_pInput_ion[i].ion_alloc_data.fd = 0;
+ #endif
+         }
+     }
+@@ -3528,7 +3528,7 @@ OMX_ERRORTYPE  omx_video::allocate_output_buffer(
+ #ifdef USE_ION
+                 m_pOutput_ion[i].ion_device_fd =-1;
+                 m_pOutput_ion[i].fd_ion_data.fd=-1;
+-                m_pOutput_ion[i].ion_alloc_data.handle = 0;
++                m_pOutput_ion[i].ion_alloc_data.fd = 0;
+ #endif
+             }
+         } else {
+@@ -4869,73 +4869,57 @@ void omx_video::complete_pending_buffer_done_cbs()
+ #ifdef USE_ION
+ int omx_video::alloc_map_ion_memory(int size,
+         struct ion_allocation_data *alloc_data,
+-        struct ion_fd_data *fd_data,int flag)
++        struct vidc_ion_fd_data *fd_data, int flag)
+ {
+-    struct venc_ion buf_ion_info;
+-    int ion_device_fd =-1,rc=0,ion_dev_flags = 0;
+-    if (size <=0 || !alloc_data || !fd_data) {
++    int ion_device_fd = -1, rc = 0;
++    if (size <= 0 || !alloc_data || !fd_data) {
+         DEBUG_PRINT_ERROR("Invalid input to alloc_map_ion_memory");
+         return -EINVAL;
+     }
+ 
+-    ion_dev_flags = O_RDONLY;
+-    ion_device_fd = open (MEM_DEVICE,ion_dev_flags);
++    ion_device_fd = open(MEM_DEVICE, O_RDONLY | O_CLOEXEC);
+     if (ion_device_fd < 0) {
+         DEBUG_PRINT_ERROR("ERROR: ION Device open() Failed");
+         return ion_device_fd;
+     }
+ 
+-    if(secure_session) {
++    memset(alloc_data, 0, sizeof(*alloc_data));
++    if (secure_session) {
+         alloc_data->len = (size + (SECURE_ALIGN - 1)) & ~(SECURE_ALIGN - 1);
+-        alloc_data->align = SECURE_ALIGN;
+         alloc_data->flags = flag;
+         alloc_data->heap_id_mask = ION_HEAP(MEM_HEAP_ID);
+         if (alloc_data->flags & ION_FLAG_CP_BITSTREAM) {
+             alloc_data->heap_id_mask |= ION_HEAP(ION_SECURE_DISPLAY_HEAP_ID);
+         }
+-        DEBUG_PRINT_HIGH("ION ALLOC sec buf: size %u align %u flags %x",
+-                (unsigned int)alloc_data->len, (unsigned int)alloc_data->align,
+-                alloc_data->flags);
++        DEBUG_PRINT_HIGH("ION ALLOC sec buf: size %u flags %x",
++                (unsigned int)alloc_data->len, alloc_data->flags);
+     } else {
+         alloc_data->len = (size + (SZ_4K - 1)) & ~(SZ_4K - 1);
+-        alloc_data->align = SZ_4K;
+         alloc_data->flags = (flag & ION_FLAG_CACHED);
+ 
+         /* If color format is Vanilla NV12, we will need to use caching for optimal
+            color alignment performance.
+          */
+-
+-        if (m_sInPortDef.format.video.eColorFormat == OMX_COLOR_FormatYUV420SemiPlanar)
+-        {
++        if (m_sInPortDef.format.video.eColorFormat == OMX_COLOR_FormatYUV420SemiPlanar) {
+             DEBUG_PRINT_HIGH("Enabling cacheing for this buffer");
+             alloc_data->flags = ION_FLAG_CACHED;
+         }
+         alloc_data->heap_id_mask = (ION_HEAP(MEM_HEAP_ID) |
+-                                 ION_HEAP(ION_IOMMU_HEAP_ID));
+-        DEBUG_PRINT_HIGH("ION ALLOC unsec buf: size %u align %u flags %x",
+-                (unsigned int)alloc_data->len, (unsigned int)alloc_data->align,
+-                alloc_data->flags);
++                                 ION_HEAP(ION_SYSTEM_HEAP_ID));
++        DEBUG_PRINT_HIGH("ION ALLOC unsec buf: size %u flags %x",
++                (unsigned int)alloc_data->len, alloc_data->flags);
+     }
+ 
+-    rc = ioctl(ion_device_fd,ION_IOC_ALLOC,alloc_data);
+-    if (rc || !alloc_data->handle) {
+-        DEBUG_PRINT_ERROR("ION ALLOC memory failed 0x%x", rc);
+-        alloc_data->handle = 0;
++    rc = ioctl(ion_device_fd, ION_IOC_ALLOC, alloc_data);
++    if (rc < 0) {
++        DEBUG_PRINT_ERROR("ION ALLOC memory failed rc=%d errno=%d", rc, errno);
++        alloc_data->fd = 0;
++        fd_data->fd = -1;
+         close(ion_device_fd);
+-        ion_device_fd = -1;
+-        return ion_device_fd;
+-    }
+-    fd_data->handle = alloc_data->handle;
+-    rc = ioctl(ion_device_fd,ION_IOC_MAP,fd_data);
+-    if (rc) {
+-        DEBUG_PRINT_ERROR("ION MAP failed ");
+-        buf_ion_info.ion_alloc_data = *alloc_data;
+-        buf_ion_info.ion_device_fd = ion_device_fd;
+-        buf_ion_info.fd_ion_data = *fd_data;
+-        free_ion_memory(&buf_ion_info);
+-        fd_data->fd =-1;
+-        ion_device_fd =-1;
++        return -1;
+     }
++
++    fd_data->fd = alloc_data->fd;
+     return ion_device_fd;
+ }
+ 
+@@ -4945,13 +4929,10 @@ void omx_video::free_ion_memory(struct venc_ion *buf_ion_info)
+         DEBUG_PRINT_ERROR("Invalid input to free_ion_memory");
+         return;
+     }
+-    if (ioctl(buf_ion_info->ion_device_fd,ION_IOC_FREE,
+-                &buf_ion_info->ion_alloc_data.handle)) {
+-        DEBUG_PRINT_ERROR("ION free failed ");
+-        return;
++    if (buf_ion_info->ion_device_fd >= 0) {
++        close(buf_ion_info->ion_device_fd);
+     }
+-    close(buf_ion_info->ion_device_fd);
+-    buf_ion_info->ion_alloc_data.handle = 0;
++    buf_ion_info->ion_alloc_data.fd = 0;
+     buf_ion_info->ion_device_fd = -1;
+     buf_ion_info->fd_ion_data.fd = -1;
+ }
+diff --git a/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp b/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
+index d647c8b23dc47f828e247f6e7cb510183c33cfa2..d90c32b97b5fa314c26f038b0777facfdb179dfa 100644
+--- a/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
++++ b/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
+@@ -36,7 +36,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "omx_video_encoder.h"
+ #include <media/msm_vidc.h>
+ #ifdef USE_ION
+-#include <linux/msm_ion.h>
++#include "vidc_ion_compat.h"
+ #endif
+ #include <math.h>
+ #include <media/msm_media_info.h>
+@@ -1156,7 +1156,7 @@ OMX_ERRORTYPE venc_dev::allocate_extradata(struct extradata_buffer_info *extrada
+ #ifdef USE_ION
+ 
+     if (extradata_info->buffer_size) {
+-        if (extradata_info->ion.ion_alloc_data.handle) {
++        if (extradata_info->ion.fd_ion_data.fd > 0) {
+             munmap((void *)extradata_info->uaddr, extradata_info->size);
+             close(extradata_info->ion.fd_ion_data.fd);
+             venc_handle->free_ion_memory(&extradata_info->ion);
+@@ -3728,16 +3728,7 @@ unsigned venc_dev::venc_flush( unsigned port)
+     struct v4l2_encoder_cmd enc;
+     DEBUG_PRINT_LOW("in %s", __func__);
+ 
+-    unsigned int cookie = 0;
+-    for (unsigned int i = 0; i < (sizeof(fd_list)/sizeof(fd_list[0])); i++) {
+-        cookie = fd_list[i];
+-        if (cookie != 0) {
+-            if (!ioctl(input_extradata_info.m_ion_dev, ION_IOC_FREE, &cookie)) {
+-                DEBUG_PRINT_HIGH("Freed handle = %u", cookie);
+-            }
+-            fd_list[i] = 0;
+-        }
+-    }
++    memset(fd_list, 0, sizeof(fd_list));
+ 
+     enc.cmd = V4L2_QCOM_CMD_FLUSH;
+     enc.flags = V4L2_QCOM_CMD_FLUSH_OUTPUT | V4L2_QCOM_CMD_FLUSH_CAPTURE;
+@@ -4729,22 +4720,12 @@ bool venc_dev::venc_set_au_delimiter(OMX_BOOL enable)
+ 
+ int venc_dev::venc_get_index_from_fd(OMX_U32 ion_fd, OMX_U32 buffer_fd)
+ {
++    (void)ion_fd;
+     unsigned int cookie = buffer_fd;
+-    struct ion_fd_data fdData;
+-
+-    memset(&fdData, 0, sizeof(fdData));
+-    fdData.fd = buffer_fd;
+-    if (ion_fd && !ioctl(ion_fd, ION_IOC_IMPORT, &fdData)) {
+-        cookie = fdData.handle;
+-        DEBUG_PRINT_HIGH("FD = %u imported handle = %u", fdData.fd, fdData.handle);
+-    }
+ 
+     for (unsigned int i = 0; i < (sizeof(fd_list)/sizeof(fd_list[0])); i++) {
+         if (fd_list[i] == cookie) {
+             DEBUG_PRINT_HIGH("FD is present at index = %d", i);
+-            if (ion_fd && !ioctl(ion_fd, ION_IOC_FREE, &fdData.handle)) {
+-                DEBUG_PRINT_HIGH("freed handle = %u", cookie);
+-            }
+             return i;
+         }
+     }

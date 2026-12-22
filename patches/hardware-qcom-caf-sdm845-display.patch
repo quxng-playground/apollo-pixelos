@@ -1,0 +1,610 @@
+diff --git a/gpu_tonemapper/EGLImageWrapper.cpp b/gpu_tonemapper/EGLImageWrapper.cpp
+index b28376253624611c8d5c9d63337235f8a42972e9..eb7578dbb2d3984c6098eadd89f64cfd63597501 100644
+--- a/gpu_tonemapper/EGLImageWrapper.cpp
++++ b/gpu_tonemapper/EGLImageWrapper.cpp
+@@ -21,90 +21,8 @@
+ #include <cutils/native_handle.h>
+ #include <gralloc_priv.h>
+ #include <ui/GraphicBuffer.h>
+-#include <fcntl.h>
+-#include <linux/msm_ion.h>
++#include <sys/stat.h>
+ 
+-//-----------------------------------------------------------------------------
+-void free_ion_cookie(int ion_fd, int cookie)
+-//-----------------------------------------------------------------------------
+-{
+-  if (ion_fd && !ioctl(ion_fd, ION_IOC_FREE, &cookie)) {
+-  } else {
+-      ALOGE("ION_IOC_FREE failed: ion_fd = %d, cookie = %d", ion_fd, cookie);
+-  }
+-}
+-
+-//-----------------------------------------------------------------------------
+-int get_ion_cookie(int ion_fd, int fd)
+-//-----------------------------------------------------------------------------
+-{
+-   int cookie = fd;
+-
+-   struct ion_fd_data fdData;
+-   memset(&fdData, 0, sizeof(fdData));
+-   fdData.fd = fd;
+-
+-   if (ion_fd && !ioctl(ion_fd, ION_IOC_IMPORT, &fdData)) {
+-        cookie = fdData.handle;
+-   } else {
+-        ALOGE("ION_IOC_IMPORT failed: ion_fd = %d, fd = %d", ion_fd, fd);
+-   }
+-
+-   return cookie;
+-}
+-
+-//-----------------------------------------------------------------------------
+-EGLImageWrapper::DeleteEGLImageCallback::DeleteEGLImageCallback(int fd)
+-//-----------------------------------------------------------------------------
+-{
+-    ion_fd = fd;
+-}
+-
+-//-----------------------------------------------------------------------------
+-void EGLImageWrapper::DeleteEGLImageCallback::operator()(int& k, EGLImageBuffer*& eglImage)
+-//-----------------------------------------------------------------------------
+-{
+-    free_ion_cookie(ion_fd,  k);
+-    if( eglImage != 0 )
+-    {
+-        delete eglImage;
+-    }
+-}
+-
+-//-----------------------------------------------------------------------------
+-EGLImageWrapper::EGLImageWrapper()
+-//-----------------------------------------------------------------------------
+-{
+-    eglImageBufferMap = new android::LruCache<int, EGLImageBuffer*>(32);
+-    ion_fd = open("/dev/ion", O_RDONLY);
+-    callback = new DeleteEGLImageCallback(ion_fd);
+-    eglImageBufferMap->setOnEntryRemovedListener(callback);
+-}
+-
+-//-----------------------------------------------------------------------------
+-EGLImageWrapper::~EGLImageWrapper()
+-//-----------------------------------------------------------------------------
+-{
+-    if( eglImageBufferMap != 0 )
+-    {
+-        eglImageBufferMap->clear();
+-        delete eglImageBufferMap;
+-        eglImageBufferMap = 0;
+-    }
+-
+-    if( callback != 0 )
+-    {
+-        delete callback;
+-        callback = 0;
+-    }
+-
+-    if( ion_fd > 0 )
+-    {
+-        close(ion_fd);
+-    }
+-    ion_fd = -1;
+-}
+-//-----------------------------------------------------------------------------
+ static EGLImageBuffer* L_wrap(const private_handle_t *src)
+ //-----------------------------------------------------------------------------
+ {
+@@ -137,16 +55,22 @@ EGLImageBuffer *EGLImageWrapper::wrap(const void *pvt_handle)
+ {
+     const private_handle_t *src = static_cast<const private_handle_t *>(pvt_handle);
+ 
+-    int ion_cookie = get_ion_cookie(ion_fd, src->fd);
+-    EGLImageBuffer* eglImage = eglImageBufferMap->get(ion_cookie);
+-    if( eglImage == 0 )
+-    {
+-        eglImage = L_wrap(src);
+-        eglImageBufferMap->put(ion_cookie, eglImage);
+-    }
+-    else {
+-        free_ion_cookie(ion_fd, ion_cookie);
++    // DMA-BUF file descriptors can be reused. Match the backing inode and
++    // gralloc allocation ID, and never reuse an entry if fstat failed.
++    struct stat64 st = {};
++    const bool identified = fstat64(src->fd, &st) == 0 && st.st_ino != 0;
++    if (identified) {
++        for (auto it = images_.begin(); it != images_.end(); ++it) {
++            if (it->device == st.st_dev && it->inode == st.st_ino && it->id == src->id) {
++                images_.splice(images_.begin(), images_, it);
++                return images_.front().image.get();
++            }
++        }
+     }
+ 
+-    return eglImage;
++    images_.push_front({static_cast<uint64_t>(st.st_dev),
++                        identified ? static_cast<uint64_t>(st.st_ino) : 0, src->id,
++                        std::unique_ptr<EGLImageBuffer>(L_wrap(src))});
++    if (images_.size() > 32) images_.pop_back();
++    return images_.front().image.get();
+ }
+diff --git a/gpu_tonemapper/EGLImageWrapper.h b/gpu_tonemapper/EGLImageWrapper.h
+index e9a4d68f0f37ce7dc33801e02ca716dafaa7c066..c88a2c3ec4f780588e56f26ed8cc03bfdd51f949 100644
+--- a/gpu_tonemapper/EGLImageWrapper.h
++++ b/gpu_tonemapper/EGLImageWrapper.h
+@@ -20,28 +20,23 @@
+ #ifndef __TONEMAPPER_EGLIMAGEWRAPPER_H__
+ #define __TONEMAPPER_EGLIMAGEWRAPPER_H__
+ 
+-#include <utils/LruCache.h>
++#include <cstdint>
++#include <list>
++#include <memory>
+ #include "EGLImageBuffer.h"
+ 
+ class EGLImageWrapper {
+-    private:
+-        class DeleteEGLImageCallback : public android::OnEntryRemoved<int, EGLImageBuffer*>
+-        {
+-        private:
+-          int ion_fd;
+-        public:
+-          DeleteEGLImageCallback(int ion_fd);
+-          void operator()(int& ion_cookie, EGLImageBuffer*& eglImage);
+-        };
++ private:
++  struct Entry {
++    uint64_t device;
++    uint64_t inode;
++    uint64_t id;
++    std::unique_ptr<EGLImageBuffer> image;
++  };
++  std::list<Entry> images_;
+ 
+-        android::LruCache<int, EGLImageBuffer *>* eglImageBufferMap;
+-        DeleteEGLImageCallback* callback;
+-        int ion_fd;
+-
+-    public:
+-        EGLImageWrapper();
+-        ~EGLImageWrapper();
+-        EGLImageBuffer* wrap(const void *pvt_handle);
++ public:
++  EGLImageBuffer* wrap(const void *pvt_handle);
+ };
+ 
+-#endif  //__TONEMAPPER_EGLIMAGEWRAPPER_H__
++#endif  // __TONEMAPPER_EGLIMAGEWRAPPER_H__
+diff --git a/gralloc/gr_allocator.cpp b/gralloc/gr_allocator.cpp
+index e98dc539222dd10be1786804ca1b50e4e7f67684..a884439d5e128a53a4ac8d6e5c5af91215098508 100644
+--- a/gralloc/gr_allocator.cpp
++++ b/gralloc/gr_allocator.cpp
+@@ -53,17 +53,17 @@
+ #ifdef SLAVE_SIDE_CP
+ #define CP_HEAP_ID ION_CP_MM_HEAP_ID
+ #define SD_HEAP_ID CP_HEAP_ID
+-#define ION_CP_FLAGS (ION_SECURE | ION_FLAG_ALLOW_NON_CONTIG)
+-#define ION_SD_FLAGS ION_SECURE
+-#define ION_SC_FLAGS ION_SECURE
+-#define ION_SC_PREVIEW_FLAGS ION_SECURE
++#define ION_CP_FLAGS (ION_FLAG_SECURE | ION_FLAG_ALLOW_NON_CONTIG)
++#define ION_SD_FLAGS ION_FLAG_SECURE
++#define ION_SC_FLAGS ION_FLAG_SECURE
++#define ION_SC_PREVIEW_FLAGS ION_FLAG_SECURE
+ #else  // MASTER_SIDE_CP
+ #define CP_HEAP_ID ION_SECURE_HEAP_ID
+ #define SD_HEAP_ID ION_SECURE_DISPLAY_HEAP_ID
+-#define ION_CP_FLAGS (ION_SECURE | ION_FLAG_CP_PIXEL)
+-#define ION_SD_FLAGS (ION_SECURE | ION_FLAG_CP_SEC_DISPLAY)
+-#define ION_SC_FLAGS (ION_SECURE | ION_FLAG_CP_CAMERA)
+-#define ION_SC_PREVIEW_FLAGS (ION_SECURE | ION_FLAG_CP_CAMERA_PREVIEW)
++#define ION_CP_FLAGS (ION_FLAG_SECURE | ION_FLAG_CP_PIXEL)
++#define ION_SD_FLAGS (ION_FLAG_SECURE | ION_FLAG_CP_SEC_DISPLAY)
++#define ION_SC_FLAGS (ION_FLAG_SECURE | ION_FLAG_CP_CAMERA)
++#define ION_SC_PREVIEW_FLAGS (ION_FLAG_SECURE | ION_FLAG_CP_CAMERA_PREVIEW)
+ #endif
+ 
+ using std::shared_ptr;
+@@ -309,7 +309,7 @@ void Allocator::GetIonHeapInfo(uint64_t usage, unsigned int *ion_heap_id, unsign
+       }
+   }
+ 
+-  if (flags & UINT(ION_SECURE)) {
++  if (flags & UINT(ION_FLAG_SECURE)) {
+     type |= private_handle_t::PRIV_FLAGS_SECURE_BUFFER;
+   }
+ 
+diff --git a/gralloc/gr_buf_mgr.cpp b/gralloc/gr_buf_mgr.cpp
+index e1825792922ae1da90e8fcafb32b9274ce1d5637..1ff07fdb3f32fc289d2130d1d3a345184b71ad97 100644
+--- a/gralloc/gr_buf_mgr.cpp
++++ b/gralloc/gr_buf_mgr.cpp
+@@ -210,21 +210,13 @@ Error BufferManager::LockBuffer(const private_handle_t *hnd, uint64_t usage) {
+     err = MapBuffer(hnd);
+   }
+ 
+-  // Invalidate if CPU reads in software and there are non-CPU
+-  // writers. No need to do this for the metadata buffer as it is
+-  // only read/written in software.
+-
+-  // todo use handle here
++  // Pair each successful DMA-BUF START with END, even for read-only locks.
+   if (err == Error::NONE && (hnd->flags & private_handle_t::PRIV_FLAGS_USES_ION) &&
+       (hnd->flags & private_handle_t::PRIV_FLAGS_CACHED)) {
+     if (allocator_->CleanBuffer(reinterpret_cast<void *>(hnd->base), hnd->size, hnd->offset,
+                                 buf->ion_handle_main, CACHE_INVALIDATE)) {
+       return Error::BAD_BUFFER;
+     }
+-  }
+-
+-  // Mark the buffer to be flushed after CPU write.
+-  if (err == Error::NONE && CpuCanWrite(usage)) {
+     private_handle_t *handle = const_cast<private_handle_t *>(hnd);
+     handle->flags |= private_handle_t::PRIV_FLAGS_NEEDS_FLUSH;
+   }
+diff --git a/gralloc/gr_ion_alloc.cpp b/gralloc/gr_ion_alloc.cpp
+index 33a13abf7070244866022b20b9a97d0d50ca7b2e..94efc4ecd992947d82cfb3f8226307facfbe78aa 100644
+--- a/gralloc/gr_ion_alloc.cpp
++++ b/gralloc/gr_ion_alloc.cpp
+@@ -33,6 +33,8 @@
+ #include <cutils/trace.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#include <linux/ion.h>
++#include <linux/dma-buf.h>
+ #include <stdlib.h>
+ #include <sys/ioctl.h>
+ #include <sys/mman.h>
+@@ -47,7 +49,7 @@ namespace gralloc {
+ 
+ bool IonAlloc::Init() {
+   if (ion_dev_fd_ == FD_INIT) {
+-    ion_dev_fd_ = open(kIonDevice, O_RDONLY);
++    ion_dev_fd_ = open(kIonDevice, O_RDONLY | O_CLOEXEC);
+   }
+ 
+   if (ion_dev_fd_ < 0) {
+@@ -69,65 +71,26 @@ void IonAlloc::CloseIonDevice() {
+ 
+ int IonAlloc::AllocBuffer(AllocData *data) {
+   ATRACE_CALL();
+-  int err = 0;
+-  struct ion_handle_data handle_data;
+-  struct ion_fd_data fd_data;
+-  struct ion_allocation_data ion_alloc_data;
+-
+-  ion_alloc_data.len = data->size;
+-  ion_alloc_data.align = data->align;
+-  ion_alloc_data.heap_id_mask = data->heap_id;
+-  ion_alloc_data.flags = data->flags;
+-  ion_alloc_data.flags |= data->uncached ? 0 : ION_FLAG_CACHED;
+-  std::string tag_name{};
+-  if (ATRACE_ENABLED()) {
+-    tag_name = "ION_IOC_ALLOC size: " + std::to_string(data->size);
+-  }
+-
+-  ATRACE_BEGIN(tag_name.c_str());
+-  if (ioctl(ion_dev_fd_, INT(ION_IOC_ALLOC), &ion_alloc_data)) {
+-    err = -errno;
+-    ALOGE("ION_IOC_ALLOC failed with error - %s", strerror(errno));
+-    return err;
+-  }
+-  ATRACE_END();
+-
+-  fd_data.handle = ion_alloc_data.handle;
+-  handle_data.handle = ion_alloc_data.handle;
+-  ATRACE_BEGIN("ION_IOC_MAP");
+-  if (ioctl(ion_dev_fd_, INT(ION_IOC_MAP), &fd_data)) {
+-    err = -errno;
+-    ALOGE("%s: ION_IOC_MAP failed with error - %s", __FUNCTION__, strerror(errno));
+-    ioctl(ion_dev_fd_, INT(ION_IOC_FREE), &handle_data);
+-    return err;
++  // ION ABI v2 returns a DMA-BUF fd directly. No separate handle exists.
++  struct ion_allocation_data request = {};
++  request.len = data->size;
++  request.heap_id_mask = data->heap_id;
++  request.flags = data->flags | (data->uncached ? 0U : ION_FLAG_CACHED);
++  if (ioctl(ion_dev_fd_, INT(ION_IOC_ALLOC), &request) < 0) {
++    const int err = errno;
++    ALOGE("ION_IOC_ALLOC failed: %s", strerror(err));
++    return -err;
+   }
+-  ATRACE_END();
+-
+-  data->fd = fd_data.fd;
+-  data->ion_handle = handle_data.handle;
+-  ALOGD_IF(DEBUG, "ion: Allocated buffer size:%zu fd:%d handle:0x%x", ion_alloc_data.len, data->fd,
+-           data->ion_handle);
+-
++  data->fd = static_cast<int>(request.fd);
++  data->ion_handle = data->fd;
+   return 0;
+ }
+ 
+ int IonAlloc::FreeBuffer(void *base, unsigned int size, unsigned int offset, int fd,
+-                         int ion_handle) {
++                         int /*ion_handle*/) {
+   ATRACE_CALL();
+-  int err = 0;
+-  ALOGD_IF(DEBUG, "ion: Freeing buffer base:%p size:%u fd:%d handle:0x%x", base, size, fd,
+-           ion_handle);
+-
+-  if (base) {
+-    err = UnmapBuffer(base, size, offset);
+-  }
+-
+-  if (ion_handle > 0) {
+-    struct ion_handle_data handle_data;
+-    handle_data.handle = ion_handle;
+-    ioctl(ion_dev_fd_, INT(ION_IOC_FREE), &handle_data);
+-  }
+-  close(fd);
++  int err = base ? UnmapBuffer(base, size, offset) : 0;
++  if (close(fd) < 0 && !err) err = -errno;
+   return err;
+ }
+ 
+@@ -151,15 +114,8 @@ int IonAlloc::MapBuffer(void **base, unsigned int size, unsigned int offset, int
+ }
+ 
+ int IonAlloc::ImportBuffer(int fd) {
+-  struct ion_fd_data fd_data;
+-  int err = 0;
+-  fd_data.fd = fd;
+-  if (ioctl(ion_dev_fd_, INT(ION_IOC_IMPORT), &fd_data)) {
+-    err = -errno;
+-    ALOGE("%s: ION_IOC_IMPORT failed with error - %s", __FUNCTION__, strerror(errno));
+-    return err;
+-  }
+-  return fd_data.handle;
++  // The caller already owns the imported fd and closes it in FreeBuffer.
++  return fcntl(fd, F_GETFD) < 0 ? -errno : fd;
+ }
+ 
+ int IonAlloc::UnmapBuffer(void *base, unsigned int size, unsigned int /*offset*/) {
+@@ -175,39 +131,21 @@ int IonAlloc::UnmapBuffer(void *base, unsigned int size, unsigned int /*offset*/
+   return err;
+ }
+ 
+-int IonAlloc::CleanBuffer(void *base, unsigned int size, unsigned int offset, int handle, int op) {
++int IonAlloc::CleanBuffer(void *, unsigned int, unsigned int, int fd, int op) {
+   ATRACE_CALL();
+-  ATRACE_INT("operation id", op);
+-  struct ion_flush_data flush_data;
+-  int err = 0;
+-
+-  flush_data.handle = handle;
+-  flush_data.vaddr = base;
+-  // offset and length are unsigned int
+-  flush_data.offset = offset;
+-  flush_data.length = size;
+-
+-  struct ion_custom_data d;
+-  switch (op) {
+-    case CACHE_CLEAN:
+-      d.cmd = ION_IOC_CLEAN_CACHES;
+-      break;
+-    case CACHE_INVALIDATE:
+-      d.cmd = ION_IOC_INV_CACHES;
+-      break;
+-    case CACHE_CLEAN_AND_INVALIDATE:
+-    default:
+-      d.cmd = ION_IOC_CLEAN_INV_CACHES;
+-  }
+-
+-  d.arg = (unsigned long)(&flush_data);  // NOLINT
+-  if (ioctl(ion_dev_fd_, INT(ION_IOC_CUSTOM), &d)) {
+-    err = -errno;
+-    ALOGE("%s: ION_IOC_CLEAN_INV_CACHES failed with error - %s", __FUNCTION__, strerror(errno));
+-    return err;
++  struct dma_buf_sync sync = {};
++  if (op == CACHE_INVALIDATE) {
++    sync.flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_RW;
++  } else if (op == CACHE_CLEAN) {
++    sync.flags = DMA_BUF_SYNC_END | DMA_BUF_SYNC_RW;
++  } else {
++    return -EINVAL;
+   }
+-
+-  return 0;
++  int rc;
++  do {
++    rc = ioctl(fd, INT(DMA_BUF_IOCTL_SYNC), &sync);
++  } while (rc < 0 && (errno == EINTR || errno == EAGAIN));
++  return rc < 0 ? -errno : 0;
+ }
+ 
+ }  // namespace gralloc
+diff --git a/libdrmutils/drm_interface.h b/libdrmutils/drm_interface.h
+index e147ee81f2b2381debffaf86eb8b94eda34b0fd4..1cf977fcb489294f24bd3db2a3734d8718abc4fc 100644
+--- a/libdrmutils/drm_interface.h
++++ b/libdrmutils/drm_interface.h
+@@ -38,6 +38,7 @@
+ #include "xf86drm.h"
+ #include "xf86drmMode.h"
+ #include <drm/msm_drm.h>
++#include <display/drm/sde_drm.h>
+ 
+ namespace sde_drm {
+ 
+diff --git a/sdm/libs/core/Android.bp b/sdm/libs/core/Android.bp
+index 48375e8ddf82fc5cceecb35dcb8cb6db43caf544..2939507c33f9cf4c270fe5722b0c8a3cccca875d 100644
+--- a/sdm/libs/core/Android.bp
++++ b/sdm/libs/core/Android.bp
+@@ -42,14 +42,6 @@ cc_library_shared {
+         "hw_events_interface.cpp",
+         "hw_info_interface.cpp",
+         "hw_interface.cpp",
+-        "fb/hw_info.cpp",
+-        "fb/hw_device.cpp",
+-        "fb/hw_primary.cpp",
+-        "fb/hw_hdmi.cpp",
+-        "fb/hw_virtual.cpp",
+-        "fb/hw_color_manager.cpp",
+-        "fb/hw_scale.cpp",
+-        "fb/hw_events.cpp",
+     ] + select(soong_config_variable("qtidisplay", "headless"), {
+         "true": [],
+         default: [
+diff --git a/sdm/libs/core/drm/hw_color_manager_drm.cpp b/sdm/libs/core/drm/hw_color_manager_drm.cpp
+index 85e95746a324d9955866a3551e3eb2c8726c1e94..b65e313c70367aeb712c547504450e0d63f96cf2 100644
+--- a/sdm/libs/core/drm/hw_color_manager_drm.cpp
++++ b/sdm/libs/core/drm/hw_color_manager_drm.cpp
+@@ -30,7 +30,7 @@
+ #define __CLASS__ "HWColorManagerDRM"
+ 
+ #ifdef PP_DRM_ENABLE
+-#include <drm/msm_drm_pp.h>
++#include <display/drm/msm_drm_pp.h>
+ #endif
+ #include <utils/debug.h>
+ #include "hw_color_manager_drm.h"
+diff --git a/sdm/libs/core/drm/hw_device_drm.cpp b/sdm/libs/core/drm/hw_device_drm.cpp
+index 7d887150d2f16c2c5059737df74cb71efe8053bc..e9a89119effb60b1eb66bf591e1e7ede2f2d0ac6 100644
+--- a/sdm/libs/core/drm/hw_device_drm.cpp
++++ b/sdm/libs/core/drm/hw_device_drm.cpp
+@@ -48,7 +48,7 @@
+ #include <utils/debug.h>
+ #include <utils/formats.h>
+ #include <utils/sys.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <private/color_params.h>
+ #include <utils/rect.h>
+ 
+diff --git a/sdm/libs/core/drm/hw_info_drm.cpp b/sdm/libs/core/drm/hw_info_drm.cpp
+index 3558d4bbecf18f1d96e80aae581be93f8129185f..89b8af28b35a462fa19fbe56272f32afe28aec5a 100644
+--- a/sdm/libs/core/drm/hw_info_drm.cpp
++++ b/sdm/libs/core/drm/hw_info_drm.cpp
+@@ -33,7 +33,7 @@
+ #include <drm_master.h>
+ #include <drm_res_mgr.h>
+ #include <fcntl.h>
+-#include <media/msm_sde_rotator.h>
++#include <display/media/msm_sde_rotator.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+diff --git a/sdm/libs/core/drm/hw_scale_drm.h b/sdm/libs/core/drm/hw_scale_drm.h
+index 6f96ecafc9c79f6e9a583321d3841b65c02c9507..a02ed00a2f4d88c495e0ab7ab457ab64b4fc63d7 100644
+--- a/sdm/libs/core/drm/hw_scale_drm.h
++++ b/sdm/libs/core/drm/hw_scale_drm.h
+@@ -36,7 +36,7 @@
+ // The 3 headers above are a workaround to prevent kernel drm.h from being used that has the
+ // "virtual" keyword used for a variable. In future replace libdrm version drm.h with kernel
+ // version drm/drm.h
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <private/hw_info_types.h>
+ 
+ namespace sdm {
+diff --git a/sdm/libs/core/drm/hw_virtual_drm.h b/sdm/libs/core/drm/hw_virtual_drm.h
+index 32d7b64d94200619b6f4ede688f6c13cfd173400..6b20e3bb431396d9e27f2b0729ee4507811730bc 100644
+--- a/sdm/libs/core/drm/hw_virtual_drm.h
++++ b/sdm/libs/core/drm/hw_virtual_drm.h
+@@ -32,7 +32,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ #include "hw_device_drm.h"
+ #include <drm/msm_drm.h>
+-#include <drm/sde_drm.h>
++#include <display/drm/sde_drm.h>
+ #include <vector>
+ 
+ namespace sdm {
+diff --git a/sdm/libs/core/hw_events_interface.cpp b/sdm/libs/core/hw_events_interface.cpp
+index 1a8f42f80a25b24d20b7c4dfd717625ef502dfe5..d8dc4392c2dea2d83f68d844fa51bd34e0b84902 100644
+--- a/sdm/libs/core/hw_events_interface.cpp
++++ b/sdm/libs/core/hw_events_interface.cpp
+@@ -31,7 +31,6 @@
+ #include <vector>
+ 
+ #include "hw_events_interface.h"
+-#include "fb/hw_events.h"
+ #include "drm/hw_events_drm.h"
+ 
+ #define __CLASS__ "HWEventsInterface"
+@@ -43,12 +42,7 @@ DisplayError HWEventsInterface::Create(int display_id, DisplayType display_type,
+                                        const std::vector<HWEvent> &event_list,
+                                        const HWInterface *hw_intf, HWEventsInterface **intf) {
+   DisplayError error = kErrorNone;
+-  HWEventsInterface *hw_events = nullptr;
+-  if (GetDriverType() == DriverType::FB) {
+-    hw_events = new HWEvents();
+-  } else {
+-    hw_events = new HWEventsDRM();
+-  }
++  HWEventsInterface *hw_events = new HWEventsDRM();
+ 
+   error = hw_events->Init(display_id, display_type, event_handler, event_list, hw_intf);
+   if (error != kErrorNone) {
+diff --git a/sdm/libs/core/hw_info_interface.cpp b/sdm/libs/core/hw_info_interface.cpp
+index 79bc79acf5e07b438fcf045da4efd48e5a8b4f31..9b3107e54d98d02a9f2fc96b918ef5bc1e634ff2 100644
+--- a/sdm/libs/core/hw_info_interface.cpp
++++ b/sdm/libs/core/hw_info_interface.cpp
+@@ -30,7 +30,6 @@
+ #include <utils/utils.h>
+ 
+ #include "hw_info_interface.h"
+-#include "fb/hw_info.h"
+ #include "drm/hw_info_drm.h"
+ 
+ #define __CLASS__ "HWInfoInterface"
+@@ -38,11 +37,7 @@
+ namespace sdm {
+ 
+ DisplayError HWInfoInterface::Create(HWInfoInterface **intf) {
+-  if (GetDriverType() == DriverType::FB) {
+-    *intf = new HWInfo();
+-  } else {
+-    *intf = new HWInfoDRM();
+-  }
++  *intf = new HWInfoDRM();
+ 
+   return kErrorNone;
+ }
+diff --git a/sdm/libs/core/hw_interface.cpp b/sdm/libs/core/hw_interface.cpp
+index 6a2deedb6c22bf1864d575eff78a2934d9ce2be1..7ff55347efafa154639f19306867fe60ea718c9c 100644
+--- a/sdm/libs/core/hw_interface.cpp
++++ b/sdm/libs/core/hw_interface.cpp
+@@ -31,10 +31,6 @@
+ #include <utils/utils.h>
+ 
+ #include "hw_interface.h"
+-#include "fb/hw_device.h"
+-#include "fb/hw_primary.h"
+-#include "fb/hw_hdmi.h"
+-#include "fb/hw_virtual.h"
+ #include "drm/hw_peripheral_drm.h"
+ #include "drm/hw_virtual_drm.h"
+ #include "drm/hw_tv_drm.h"
+@@ -49,29 +45,16 @@ DisplayError HWInterface::Create(int32_t display_id, DisplayType type,
+                                  BufferAllocator *buffer_allocator, HWInterface **intf) {
+   DisplayError error = kErrorNone;
+   HWInterface *hw = nullptr;
+-  DriverType driver_type = GetDriverType();
+ 
+   switch (type) {
+     case kBuiltIn:
+-      if (driver_type == DriverType::FB) {
+-        hw = new HWPrimary(buffer_sync_handler, hw_info_intf);
+-      } else {
+-        hw = new HWPeripheralDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+-      }
++      hw = new HWPeripheralDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+       break;
+     case kPluggable:
+-      if (driver_type == DriverType::FB) {
+-        hw = new HWHDMI(buffer_sync_handler, hw_info_intf);
+-      } else {
+-        hw = new HWTVDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+-      }
++      hw = new HWTVDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+       break;
+     case kVirtual:
+-      if (driver_type == DriverType::FB) {
+-        hw = new HWVirtual(buffer_sync_handler, hw_info_intf);
+-      } else {
+-        hw = new HWVirtualDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+-      }
++      hw = new HWVirtualDRM(display_id, buffer_sync_handler, buffer_allocator, hw_info_intf);
+       break;
+     default:
+       DLOGE("Undefined display type");

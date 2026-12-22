@@ -1,0 +1,1424 @@
+diff --git a/compatibility_matrices/Android.bp b/compatibility_matrices/Android.bp
+index a429ab0179a3eb043c3765321c1452f17916392a..2c4219e5fa6dccc437ae5773e5ab12459115c275 100644
+--- a/compatibility_matrices/Android.bp
++++ b/compatibility_matrices/Android.bp
+@@ -32,6 +32,8 @@ vintf_compatibility_matrix {
+ // Phony target that installs all system compatibility matrix files
+ // These are the FCMs for in-development devices.
+ SYSTEM_MATRIX_DEPS_A18 = [
++    "framework_compatibility_matrix.5.xml",
++    "framework_compatibility_matrix.6.xml",
+     "framework_compatibility_matrix.7.xml",
+     "framework_compatibility_matrix.8.xml",
+     "framework_compatibility_matrix.202404.xml",
+@@ -43,6 +45,8 @@ SYSTEM_MATRIX_DEPS_A18 = [
+ 
+ // These are the FCMs that are still supported during QPRs
+ SYSTEM_MATRIX_DEPS_A17 = [
++    "framework_compatibility_matrix.5.xml",
++    "framework_compatibility_matrix.6.xml",
+     "framework_compatibility_matrix.7.xml",
+     "framework_compatibility_matrix.8.xml",
+     "framework_compatibility_matrix.202404.xml",
+@@ -84,6 +88,28 @@ phony {
+ // DO NOT ADD MORE MODULES BELOW THIS LINE
+ ////////////////////////////////////////////
+ 
++vintf_compatibility_matrix {
++    name: "framework_compatibility_matrix.5.xml",
++    stem: "compatibility_matrix.5.xml",
++    srcs: [
++        "compatibility_matrix.5.xml",
++    ],
++    kernel_configs: [
++        "kernel_config_r_5.4",
++    ],
++}
++
++vintf_compatibility_matrix {
++    name: "framework_compatibility_matrix.6.xml",
++    stem: "compatibility_matrix.6.xml",
++    srcs: [
++        "compatibility_matrix.6.xml",
++    ],
++    kernel_configs: [
++        "kernel_config_s_5.4",
++    ],
++}
++
+ vintf_compatibility_matrix {
+     name: "framework_compatibility_matrix.7.xml",
+     stem: "compatibility_matrix.7.xml",
+diff --git a/compatibility_matrices/compatibility_matrix.5.xml b/compatibility_matrices/compatibility_matrix.5.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d7dc646bedefa1fcb983663e1fb35c71636b042
+--- /dev/null
++++ b/compatibility_matrices/compatibility_matrix.5.xml
+@@ -0,0 +1,513 @@
++<compatibility-matrix version="1.0" type="framework" level="5">
++    <hal format="hidl">
++        <name>android.hardware.atrace</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAtraceDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.audio</name>
++        <version>6.0</version>
++        <interface>
++            <name>IDevicesFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.audio.effect</name>
++        <version>6.0</version>
++        <interface>
++            <name>IEffectsFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.authsecret</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAuthSecret</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.can</name>
++        <version>1.0</version>
++        <interface>
++            <name>ICanBus</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++        <interface>
++            <name>ICanController</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.evs</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IEvsEnumerator</name>
++            <instance>default</instance>
++            <regex-instance>[a-z]+/[0-9]+</regex-instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.automotive.occupant_awareness</name>
++        <interface>
++            <name>IOccupantAwareness</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.vehicle</name>
++        <version>2.0</version>
++        <interface>
++            <name>IVehicle</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.biometrics.face</name>
++        <version>1.0</version>
++        <interface>
++            <name>IBiometricsFace</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.biometrics.fingerprint</name>
++        <version>2.1-2</version>
++        <interface>
++            <name>IBiometricsFingerprint</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.bluetooth</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IBluetoothHci</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.bluetooth.audio</name>
++        <version>2.0</version>
++        <interface>
++            <name>IBluetoothAudioProvidersFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.boot</name>
++        <version>1.1</version>
++        <interface>
++            <name>IBootControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.broadcastradio</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IBroadcastRadioFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.broadcastradio</name>
++        <version>2.0</version>
++        <interface>
++            <name>IBroadcastRadio</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.camera.provider</name>
++        <version>2.4-6</version>
++        <interface>
++            <name>ICameraProvider</name>
++            <regex-instance>[^/]+/[0-9]+</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.cas</name>
++        <version>1.1-2</version>
++        <interface>
++            <name>IMediaCasService</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.confirmationui</name>
++        <version>1.0</version>
++        <interface>
++            <name>IConfirmationUI</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.contexthub</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IContexthub</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.drm</name>
++        <version>1.3</version>
++        <interface>
++            <name>ICryptoFactory</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++        <interface>
++            <name>IDrmFactory</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.gatekeeper</name>
++        <version>1.0</version>
++        <interface>
++            <name>IGatekeeper</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.gnss</name>
++        <version>2.0-1</version>
++        <interface>
++            <name>IGnss</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Either the AIDL or the HIDL allocator HAL must exist on the device.
++         If the HIDL composer HAL exists, it must be at least version 2.0.
++         See DeviceManifestTest.GrallocHal -->
++    <hal format="hidl">
++        <name>android.hardware.graphics.allocator</name>
++        <!-- New, non-Go devices should use 4.0, tested in vts_treble_vintf_vendor_test -->
++        <version>2.0</version>
++        <version>3.0</version>
++        <version>4.0</version>
++        <interface>
++            <name>IAllocator</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.composer</name>
++        <version>2.1-4</version>
++        <interface>
++            <name>IComposer</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.mapper</name>
++        <!-- New, non-Go devices should use 4.0, tested in vts_treble_vintf_vendor_test -->
++        <version>2.1</version>
++        <version>3.0</version>
++        <version>4.0</version>
++        <interface>
++            <name>IMapper</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Either the AIDL or the HIDL health HAL must exist on the device.
++         If the HIDL health HAL exists, it must be at least version 2.1.
++         See DeviceManifestTest.HealthHal -->
++    <hal format="hidl">
++        <name>android.hardware.health</name>
++        <version>2.1</version>
++        <interface>
++            <name>IHealth</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.identity</name>
++        <!--
++          b/178458001: identity V2 is introduced in R, but Android R VINTF does not support AIDL
++          versions. Hence, we only specify identity V2 in compatibility_matrix.5.xml in Android S+
++          branches. In Android R branches, the matrix implicitly specifies V1.
++          SingleManifestTest.ManifestAidlHalsServed has an exemption for this.
++        -->
++        <version>1-2</version>
++        <interface>
++            <name>IIdentityCredentialStore</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.keymaster</name>
++        <version>3.0</version>
++        <version>4.0-1</version>
++        <interface>
++            <name>IKeymasterDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.keymaster</name>
++        <version>4.0-1</version>
++        <interface>
++            <name>IKeymasterDevice</name>
++            <instance>strongbox</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.light</name>
++        <interface>
++            <name>ILights</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.c2</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IComponentStore</name>
++            <instance>software</instance>
++            <regex-instance>default[0-9]*</regex-instance>
++            <regex-instance>vendor[0-9]*_software</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.c2</name>
++        <version>1.0</version>
++        <interface>
++            <name>IConfigurable</name>
++            <instance>default</instance>
++            <instance>software</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.omx</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOmx</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IOmxStore</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.neuralnetworks</name>
++        <version>1.0-3</version>
++        <interface>
++            <name>IDevice</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.nfc</name>
++        <version>1.2</version>
++        <interface>
++            <name>INfc</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.oemlock</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOemLock</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.power</name>
++        <interface>
++            <name>IPower</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.power.stats</name>
++        <version>1.0</version>
++        <interface>
++            <name>IPowerStats</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.4</version>
++        <version>1.5</version>
++        <interface>
++            <name>IRadio</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++            <instance>slot3</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.2</version>
++        <interface>
++            <name>ISap</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio.config</name>
++        <!--
++        See compatibility_matrix.4.xml on versioning of radio config HAL.
++        -->
++        <version>1.1</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.renderscript</name>
++        <version>1.0</version>
++        <interface>
++            <name>IDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.rebootescrow</name>
++        <interface>
++            <name>IRebootEscrow</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.secure_element</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>ISecureElement</name>
++            <regex-instance>eSE[1-9][0-9]*</regex-instance>
++            <regex-instance>SIM[1-9][0-9]*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.sensors</name>
++        <version>1.0</version>
++        <version>2.0-1</version>
++        <interface>
++            <name>ISensors</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.soundtrigger</name>
++        <version>2.0-3</version>
++        <interface>
++            <name>ISoundTriggerHw</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tetheroffload.config</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOffloadConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tetheroffload.control</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOffloadControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.thermal</name>
++        <version>2.0</version>
++        <interface>
++            <name>IThermal</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.cec</name>
++        <version>1.0</version>
++        <interface>
++            <name>IHdmiCec</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.input</name>
++        <version>1.0</version>
++        <interface>
++            <name>ITvInput</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.tuner</name>
++        <version>1.0</version>
++        <interface>
++            <name>ITuner</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.usb</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>IUsb</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.usb.gadget</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IUsbGadget</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.vibrator</name>
++        <interface>
++            <name>IVibrator</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.weaver</name>
++        <version>1.0</version>
++        <interface>
++            <name>IWeaver</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi</name>
++        <version>1.0-4</version>
++        <interface>
++            <name>IWifi</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi.hostapd</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>IHostapd</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi.supplicant</name>
++        <version>1.0-3</version>
++        <interface>
++            <name>ISupplicant</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++</compatibility-matrix>
+diff --git a/compatibility_matrices/compatibility_matrix.6.xml b/compatibility_matrices/compatibility_matrix.6.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..a00e5113c5ab6274323091ba846650e89b631b84
+--- /dev/null
++++ b/compatibility_matrices/compatibility_matrix.6.xml
+@@ -0,0 +1,636 @@
++<compatibility-matrix version="1.0" type="framework" level="6">
++    <hal format="hidl">
++        <name>android.hardware.atrace</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAtraceDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.audio</name>
++        <version>6.0</version>
++        <version>7.0</version>
++        <interface>
++            <name>IDevicesFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.audio.effect</name>
++        <version>6.0</version>
++        <version>7.0</version>
++        <interface>
++            <name>IEffectsFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++         <name>android.hardware.authsecret</name>
++         <version>1</version>
++         <interface>
++             <name>IAuthSecret</name>
++             <instance>default</instance>
++         </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.authsecret</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAuthSecret</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.automotive.audiocontrol</name>
++        <interface>
++            <name>IAudioControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.can</name>
++        <version>1.0</version>
++        <interface>
++            <name>ICanBus</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++        <interface>
++            <name>ICanController</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.evs</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IEvsEnumerator</name>
++            <instance>default</instance>
++            <regex-instance>[a-z]+/[0-9]+</regex-instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.automotive.occupant_awareness</name>
++        <version>1</version>
++        <interface>
++            <name>IOccupantAwareness</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.automotive.vehicle</name>
++        <version>2.0</version>
++        <interface>
++            <name>IVehicle</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.biometrics.face</name>
++        <version>1.0</version>
++        <interface>
++            <name>IBiometricsFace</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.biometrics.face</name>
++        <interface>
++            <name>IFace</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.biometrics.fingerprint</name>
++        <version>2.1-3</version>
++        <interface>
++            <name>IBiometricsFingerprint</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.biometrics.fingerprint</name>
++        <interface>
++            <name>IFingerprint</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.bluetooth</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IBluetoothHci</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.bluetooth.audio</name>
++        <version>2.0-1</version>
++        <interface>
++            <name>IBluetoothAudioProvidersFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.boot</name>
++        <version>1.2</version>
++        <interface>
++            <name>IBootControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.broadcastradio</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IBroadcastRadioFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.broadcastradio</name>
++        <version>2.0</version>
++        <interface>
++            <name>IBroadcastRadio</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.camera.provider</name>
++        <version>2.4-7</version>
++        <interface>
++            <name>ICameraProvider</name>
++            <regex-instance>[^/]+/[0-9]+</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.cas</name>
++        <version>1.1-2</version>
++        <interface>
++            <name>IMediaCasService</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.confirmationui</name>
++        <version>1.0</version>
++        <interface>
++            <name>IConfirmationUI</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.contexthub</name>
++        <version>1.2</version>
++        <interface>
++            <name>IContexthub</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.drm</name>
++        <version>1.3-4</version>
++        <interface>
++            <name>ICryptoFactory</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++        <interface>
++            <name>IDrmFactory</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.gatekeeper</name>
++        <version>1.0</version>
++        <interface>
++            <name>IGatekeeper</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.gnss</name>
++        <version>2.0-1</version>
++        <interface>
++            <name>IGnss</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.gnss</name>
++        <interface>
++            <name>IGnss</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Either the AIDL or the HIDL allocator HAL must exist on the device.
++         If the HIDL composer HAL exists, it must be at least version 2.0.
++         See DeviceManifestTest.GrallocHal -->
++    <hal format="hidl">
++        <name>android.hardware.graphics.allocator</name>
++        <!-- New, non-Go devices should use 4.0, tested in vts_treble_vintf_vendor_test -->
++        <version>2.0</version>
++        <version>3.0</version>
++        <version>4.0</version>
++        <interface>
++            <name>IAllocator</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.composer</name>
++        <version>2.1-4</version>
++        <interface>
++            <name>IComposer</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.mapper</name>
++        <!-- New, non-Go devices should use 4.0, tested in vts_treble_vintf_vendor_test -->
++        <version>2.1</version>
++        <version>3.0</version>
++        <version>4.0</version>
++        <interface>
++            <name>IMapper</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Either the AIDL or the HIDL health HAL must exist on the device.
++         If the HIDL health HAL exists, it must be at least version 2.1.
++         See DeviceManifestTest.HealthHal -->
++    <hal format="hidl">
++        <name>android.hardware.health</name>
++        <version>2.1</version>
++        <interface>
++            <name>IHealth</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.health.storage</name>
++        <version>1</version>
++        <interface>
++            <name>IStorage</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.identity</name>
++        <version>1-3</version>
++        <interface>
++            <name>IIdentityCredentialStore</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.oemlock</name>
++        <version>1</version>
++        <interface>
++            <name>IOemLock</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.keymaster</name>
++        <version>3.0</version>
++        <version>4.0-1</version>
++        <interface>
++            <name>IKeymasterDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.keymaster</name>
++        <version>4.0-1</version>
++        <interface>
++            <name>IKeymasterDevice</name>
++            <instance>strongbox</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.security.keymint</name>
++        <version>1</version>
++        <interface>
++            <name>IKeyMintDevice</name>
++            <instance>default</instance>
++            <instance>strongbox</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.security.keymint</name>
++        <interface>
++            <name>IRemotelyProvisionedComponent</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.light</name>
++        <version>1</version>
++        <interface>
++            <name>ILights</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.c2</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>IComponentStore</name>
++            <instance>software</instance>
++            <regex-instance>default[0-9]*</regex-instance>
++            <regex-instance>vendor[0-9]*_software</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.c2</name>
++        <version>1.0</version>
++        <interface>
++            <name>IConfigurable</name>
++            <instance>default</instance>
++            <instance>software</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.media.omx</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOmx</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IOmxStore</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.memtrack</name>
++        <version>1</version>
++        <interface>
++            <name>IMemtrack</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.neuralnetworks</name>
++        <version>1.0-3</version>
++        <interface>
++            <name>IDevice</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.neuralnetworks</name>
++        <interface>
++            <name>IDevice</name>
++            <regex-instance>.*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.nfc</name>
++        <version>1.2</version>
++        <interface>
++            <name>INfc</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.oemlock</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOemLock</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.power</name>
++        <version>1-2</version>
++        <interface>
++            <name>IPower</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.power.stats</name>
++        <interface>
++            <name>IPowerStats</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.6</version>
++        <interface>
++            <name>IRadio</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++            <instance>slot3</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.2</version>
++        <interface>
++            <name>ISap</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio.config</name>
++        <!--
++        See compatibility_matrix.4.xml on versioning of radio config HAL.
++        -->
++        <version>1.1</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio.config</name>
++        <version>1.3</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.renderscript</name>
++        <version>1.0</version>
++        <interface>
++            <name>IDevice</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.rebootescrow</name>
++        <version>1</version>
++        <interface>
++            <name>IRebootEscrow</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.secure_element</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>ISecureElement</name>
++            <regex-instance>eSE[1-9][0-9]*</regex-instance>
++            <regex-instance>SIM[1-9][0-9]*</regex-instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.security.secureclock</name>
++        <version>1</version>
++        <interface>
++            <name>ISecureClock</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.security.sharedsecret</name>
++        <version>1</version>
++        <interface>
++            <name>ISharedSecret</name>
++            <instance>default</instance>
++            <instance>strongbox</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.sensors</name>
++        <version>1.0</version>
++        <version>2.0-1</version>
++        <interface>
++            <name>ISensors</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.soundtrigger</name>
++        <version>2.3</version>
++        <interface>
++            <name>ISoundTriggerHw</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tetheroffload.config</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOffloadConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tetheroffload.control</name>
++        <version>1.1</version>
++        <interface>
++            <name>IOffloadControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.thermal</name>
++        <version>2.0</version>
++        <interface>
++            <name>IThermal</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.cec</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IHdmiCec</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.input</name>
++        <version>1.0</version>
++        <interface>
++            <name>ITvInput</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.tv.tuner</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>ITuner</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.usb</name>
++        <version>1.0-3</version>
++        <interface>
++            <name>IUsb</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.usb.gadget</name>
++        <version>1.0-2</version>
++        <interface>
++            <name>IUsbGadget</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.vibrator</name>
++        <version>1-2</version>
++        <interface>
++            <name>IVibrator</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.vibrator</name>
++        <version>1-2</version>
++        <interface>
++            <name>IVibratorManager</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.weaver</name>
++        <version>1.0</version>
++        <interface>
++            <name>IWeaver</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl">
++        <name>android.hardware.weaver</name>
++        <version>1</version>
++        <interface>
++            <name>IWeaver</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi</name>
++        <version>1.3-5</version>
++        <interface>
++            <name>IWifi</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi.hostapd</name>
++        <version>1.0-3</version>
++        <interface>
++            <name>IHostapd</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi.supplicant</name>
++        <version>1.2-4</version>
++        <interface>
++            <name>ISupplicant</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++</compatibility-matrix>
+diff --git a/light/2.0/Android.bp b/light/2.0/Android.bp
+new file mode 100644
+index 0000000000000000000000000000000000000000..95eb5ae896bf4a948a4d82116e92f5376a4053b5
+--- /dev/null
++++ b/light/2.0/Android.bp
+@@ -0,0 +1,23 @@
++// This file is autogenerated by hidl-gen -Landroidbp.
++
++package {
++    // See: http://go/android-license-faq
++    // A large-scale-change added 'default_applicable_licenses' to import
++    // all of the 'license_kinds' from "hardware_interfaces_license"
++    // to get the below license kinds:
++    //   SPDX-license-identifier-Apache-2.0
++    default_applicable_licenses: ["hardware_interfaces_license"],
++}
++
++hidl_interface {
++    name: "android.hardware.light@2.0",
++    root: "android.hardware",
++    srcs: [
++        "types.hal",
++        "ILight.hal",
++    ],
++    interfaces: [
++        "android.hidl.base@1.0",
++    ],
++    gen_java: true,
++}
+diff --git a/light/2.0/ILight.hal b/light/2.0/ILight.hal
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7cd6846eeb32450eccdfa316e4054d616ccb76e
+--- /dev/null
++++ b/light/2.0/ILight.hal
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2016 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package android.hardware.light@2.0;
++
++interface ILight {
++
++    /**
++     * Set the provided lights to the provided values.
++     *
++     * @param type logical light to set
++     * @param state describes what the light should look like.
++     * @return status result of applying state transformation.
++     */
++    setLight(Type type, LightState state) generates (Status status);
++
++    /**
++     * Discover what indicator lights are available.
++     *
++     * @return types list of available lights
++     */
++    getSupportedTypes() generates (vec<Type> types);
++
++};
+diff --git a/light/2.0/types.hal b/light/2.0/types.hal
+new file mode 100644
+index 0000000000000000000000000000000000000000..27b67e0aa601e2b3ebdb41755a108766f43858a2
+--- /dev/null
++++ b/light/2.0/types.hal
+@@ -0,0 +1,134 @@
++/*
++ * Copyright (C) 2016 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package android.hardware.light@2.0;
++
++enum Status : int32_t {
++    SUCCESS,
++    LIGHT_NOT_SUPPORTED,
++    BRIGHTNESS_NOT_SUPPORTED,
++    UNKNOWN,
++};
++
++enum Flash : int32_t {
++    /**
++     * Keep the light steady on or off.
++     */
++    NONE,
++
++    /**
++     * Flash the light at specified rate.
++     */
++    TIMED,
++
++    /**
++     * Flash the light using hardware assist.
++     */
++    HARDWARE,
++};
++
++enum Brightness : int32_t {
++    /**
++     * Light brightness is managed by a user setting.
++     */
++    USER,
++
++    /**
++     * Light brightness is managed by a light sensor.
++     */
++    SENSOR,
++
++    /**
++     * Use a low-persistence mode for display backlights.
++     *
++     * When set, the device driver must switch to a mode optimized for low display
++     * persistence that is intended to be used when the device is being treated as a
++     * head mounted display (HMD). The actual display brightness in this mode is
++     * implementation dependent, and any value set for color in LightState may be
++     * overridden by the HAL implementation.
++     *
++     * For an optimal HMD viewing experience, the display must meet the following
++     * criteria in this mode:
++     * - Gray-to-Gray, White-to-Black, and Black-to-White switching time must be ≤ 3 ms.
++     * - The display must support low-persistence with ≤ 3.5 ms persistence.
++     *   Persistence is defined as the amount of time for which a pixel is
++     *   emitting light for a single frame.
++     * - Any "smart panel" or other frame buffering options that increase display
++     *   latency are disabled.
++     * - Display brightness is set so that the display is still visible to the user
++     *   under normal indoor lighting.
++     * - The display must update at 60 Hz at least, but higher refresh rates are
++     *   recommended for low latency.
++     *
++     */
++    LOW_PERSISTENCE,
++};
++
++/**
++ * These light IDs correspond to logical lights, not physical.
++ * So for example, if your INDICATOR light is in line with your
++ * BUTTONS, it might make sense to also light the INDICATOR
++ * light to a reasonable color when the BUTTONS are lit.
++ */
++enum Type : int32_t {
++    BACKLIGHT,
++    KEYBOARD,
++    BUTTONS,
++    BATTERY,
++    NOTIFICATIONS,
++    ATTENTION,
++    BLUETOOTH,
++    WIFI,
++
++    COUNT,
++};
++
++/**
++ * The parameters that can be set for a given light.
++ *
++ * Not all lights must support all parameters. If you
++ * can do something backward-compatible, do it.
++ */
++struct LightState {
++    /**
++     * The color of the LED in ARGB.
++     *
++     * Do your best here.
++     *   - If your light can only do red or green, if they ask for blue,
++     *     you should do green.
++     *   - If you can only do a brightness ramp, then use this formula:
++     *      unsigned char brightness = ((77*((color>>16)&0x00ff))
++     *              + (150*((color>>8)&0x00ff)) + (29*(color&0x00ff))) >> 8;
++     *   - If you can only do on or off, 0 is off, anything else is on.
++     *
++     * The high byte should be ignored. Callers will set it to 0xff (which
++     * would correspond to 255 alpha).
++     */
++    uint32_t color;
++
++    /**
++     * To flash the light at a given rate, set flashMode to LIGHT_FLASH_TIMED,
++     * and then flashOnMS should be set to the number of milliseconds to turn
++     * the light on, followed by the number of milliseconds to turn the light
++     * off.
++     */
++    Flash flashMode;
++
++    int32_t flashOnMs;
++    int32_t flashOffMs;
++
++    Brightness brightnessMode;
++};

@@ -1,0 +1,66 @@
+diff --git a/asoc/codecs/wcd9xxx-core.c b/asoc/codecs/wcd9xxx-core.c
+index 7479accde75dacdac355ffe518b595928ed86eba..4e0b470978cf1ebe9796941d076bf56d7b6f29f7 100644
+--- a/asoc/codecs/wcd9xxx-core.c
++++ b/asoc/codecs/wcd9xxx-core.c
+@@ -1271,7 +1271,7 @@ static int wcd9xxx_slim_get_laddr(struct slim_device *sb,
+ 				  const u8 *e_addr, u8 e_len, u8 *laddr)
+ {
+ 	int ret;
+-	const unsigned long timeout = jiffies +
++	unsigned long timeout = jiffies +
+ 				      msecs_to_jiffies(SLIMBUS_PRESENT_TIMEOUT);
+ 
+ 	do {
+diff --git a/asoc/codecs/wcd_cpe_services.c b/asoc/codecs/wcd_cpe_services.c
+index e32bb087f9c328a161a1deacede6a074295ddd42..864b06f1edf310cc1ba2d41077d1f348ab2ef8b8 100644
+--- a/asoc/codecs/wcd_cpe_services.c
++++ b/asoc/codecs/wcd_cpe_services.c
+@@ -1007,7 +1007,7 @@ static enum cpe_svc_result broadcast_boot_event(
+ static enum cpe_process_result cpe_boot_initialize(struct cpe_info *t_info,
+ 	enum cpe_svc_result *cpe_rc)
+ {
+-	enum cpe_process_result rc = CPE_SVC_FAILED;
++	enum cpe_process_result rc = CPE_PROC_FAILED;
+ 	struct cpe_svc_notification payload;
+ 	struct cmi_core_svc_event_system_boot *p = NULL;
+ 
+@@ -2011,7 +2011,7 @@ enum cmi_api_result cmi_send_msg(void *message)
+ 		      GFP_ATOMIC);
+ 	if (!msg) {
+ 		CPE_SVC_REL_LOCK(&cpe_d.cpe_api_mutex, "cpe_api");
+-		return CPE_SVC_NO_MEMORY;
++		return CMI_API_NO_MEMORY;
+ 	}
+ 
+ 	if (CMI_HDR_GET_OBM_FLAG(hdr) == CMI_OBM_FLAG_OUT_BAND)
+@@ -2026,7 +2026,7 @@ enum cmi_api_result cmi_send_msg(void *message)
+ 	if (!msg->payload) {
+ 		kfree(msg);
+ 		CPE_SVC_REL_LOCK(&cpe_d.cpe_api_mutex, "cpe_api");
+-		return CPE_SVC_NO_MEMORY;
++		return CMI_API_NO_MEMORY;
+ 	}
+ 
+ 	msg->address = 0;
+diff --git a/dsp/usf.c b/dsp/usf.c
+index be0456da7a82aa6f5ece0b979633ac9152540e26..89feb3bd5353e577a2324e4af6c6ce97502072f6 100644
+--- a/dsp/usf.c
++++ b/dsp/usf.c
+@@ -1902,7 +1902,7 @@ static void usf_compat_xx_info_type(struct us_xx_info_type32 *us_xx_info32,
+ 
+ static int usf_set_tx_info32(struct usf_type *usf, unsigned long arg)
+ {
+-	struct us_tx_info_type32 config_tx32;
++	struct us_tx_info_type32 config_tx32 = { 0 };
+ 	struct us_tx_info_type config_tx;
+ 
+ 	int rc = copy_from_user(&config_tx32,
+@@ -1924,7 +1924,7 @@ static int usf_set_tx_info32(struct usf_type *usf, unsigned long arg)
+ 
+ static int usf_set_rx_info32(struct usf_type *usf, unsigned long arg)
+ {
+-	struct us_rx_info_type32 config_rx32;
++	struct us_rx_info_type32 config_rx32 = { 0 };
+ 	struct us_rx_info_type config_rx;
+ 
+ 	int rc = copy_from_user(&config_rx32,

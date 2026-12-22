@@ -1,0 +1,11 @@
+hardware/qcom-caf/sdm845/audio d5ad5c133b7024606b0ab9a720265fd7f9f0e6b6 hardware-qcom-caf-sdm845-audio.patch
+hardware/qcom-caf/sdm845/display 601faec098fd0eb5ad98bc323d62e5479417f623 hardware-qcom-caf-sdm845-display.patch
+hardware/qcom-caf/sdm845/media c14d81523fa2a24769ecec5e3c488aa96c1a6708 hardware-qcom-caf-sdm845-media.patch
+hardware/lineage/compat f24f9d799485efaed092f212a66f1f9dc7efcec7 hardware-lineage-compat.patch
+hardware/interfaces fffe52711a1bfb914b103bb135f0798c65bac43c hardware-interfaces.patch
+kernel/configs 21abbdf03e089b02dcb9dfd922446810ce0a8b1f kernel-configs.patch
+vendor/lineage 63329e49656667207849e1fd4a64a78deb447c53 vendor-lineage.patch
+build/blueprint 28f71a0a1ed9a49ae3d8a769f62c6dd8851d1013 build-blueprint.patch
+kernel/sony/sdm845/drivers/staging/wlan-qc/qca-wifi-host-cmn fe8f1e354293bf53a6f725a68e9207729d00e354 kernel-sony-sdm845-drivers-staging-wlan-qc-qca-wifi-host-cmn.patch
+kernel/sony/sdm845/drivers/staging/wlan-qc/qcacld-3.0 76cb7f0de1ee511fd66174d5948c8e652879eeed kernel-sony-sdm845-drivers-staging-wlan-qc-qcacld-3.0.patch
+kernel/sony/sdm845/techpack/audio cfcbf4d719f277d221a8c07b1e8b766b984a7d95 kernel-sony-sdm845-techpack-audio.patch

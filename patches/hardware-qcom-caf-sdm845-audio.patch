@@ -1,0 +1,13 @@
+diff --git a/post_proc/effect_api.c b/post_proc/effect_api.c
+index 93f2329a05226a08eceaecab82fb8ad26416bf55..6a83bf9fdead62f80472e5300658c5cd031b26e6 100644
+--- a/post_proc/effect_api.c
++++ b/post_proc/effect_api.c
+@@ -179,7 +179,7 @@ static inline long get_config_set_param()
+ {
+     long config_param = 0;
+ 
+-#ifdef AUDIO_GKI_ENABLED
++#ifdef AUDIO_EFFECTS_CONFIG_SET
+     config_param = AUDIO_EFFECTS_CONFIG_SET;
+ #else
+     config_param = CONFIG_SET;

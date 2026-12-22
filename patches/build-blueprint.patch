@@ -1,0 +1,13 @@
+diff --git a/ninja_defs.go b/ninja_defs.go
+index 7d04928e020737ec868e5146648113c6e3d7aa0d..2132c43adbbd21840f8f30b7cafff98ebd06a033 100644
+--- a/ninja_defs.go
++++ b/ninja_defs.go
+@@ -413,7 +413,7 @@ func parseRuleParams(configAny any, scope scope, params *RuleParams) (*ruleDef,
+ 		panic(fmt.Sprintf("unexpected blueprint.RemoteEnabledStatus: %#v", params.Remote))
+ 	}
+ 
+-	if remote {
++	if remote && false {
+ 		r.Variables["remote_enabled"] = simpleNinjaString("true")
+ 		switch params.RemotePlatform {
+ 		case RemotePlatformDefault:

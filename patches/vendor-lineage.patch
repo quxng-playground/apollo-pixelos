@@ -1,0 +1,31 @@
+diff --git a/build/tasks/kernel.mk b/build/tasks/kernel.mk
+index 385ca8dac240675af6db2c73193619d3638c2bde..fa297ada2e5a07e26e288c55e879c68812e71ad7 100644
+--- a/build/tasks/kernel.mk
++++ b/build/tasks/kernel.mk
+@@ -545,7 +545,7 @@ $(TARGET_PREBUILT_INT_KERNEL): $(KERNEL_CONFIG) $(DEPMOD) $(DTC) $(KERNEL_MODULE
+ 				$(if $(SYSTEM_KERNEL_MODULES),--has-system-modules)) || _kcache_key=""; \
+ 			if [ -n "$$_kcache_key" ]; then \
+ 				_kcache_mod_flag=""; \
+-				if grep -q '=m' $(KERNEL_CONFIG); then _kcache_mod_flag="--require-modules"; fi; \
++				if grep -qx 'CONFIG_[[:alnum:]_]*=m' $(KERNEL_CONFIG); then _kcache_mod_flag="--require-modules"; fi; \
+ 				if python3 $(KERNEL_CACHE_TOOL) restore \
+ 					--mode make --key "$$_kcache_key" \
+ 					--kernel-out $(call _kcache_q,$(KERNEL_OUT)) \
+@@ -563,7 +563,7 @@ $(TARGET_PREBUILT_INT_KERNEL): $(KERNEL_CONFIG) $(DEPMOD) $(DTC) $(KERNEL_MODULE
+ 				echo "Building DTBs"; \
+ 				$(call make-kernel-target,dtbs) || exit "$$?"; \
+ 			fi; \
+-			if grep -q '=m' $(KERNEL_CONFIG); then \
++			if grep -qx 'CONFIG_[[:alnum:]_]*=m' $(KERNEL_CONFIG); then \
+ 				echo "Building Kernel Modules"; \
+ 				$(call make-kernel-target,modules) || exit "$$?"; \
+ 				echo "Installing Kernel Modules"; \
+@@ -586,7 +586,7 @@ $(TARGET_PREBUILT_INT_KERNEL): $(KERNEL_CONFIG) $(DEPMOD) $(DTC) $(KERNEL_MODULE
+ 					--device $(call _kcache_q,$(TARGET_DEVICE)) || true; \
+ 			fi; \
+ 		fi
+-	$(hide) if grep -q '=m' $(KERNEL_CONFIG); then \
++	$(hide) if grep -qx 'CONFIG_[[:alnum:]_]*=m' $(KERNEL_CONFIG); then \
+ 			kernel_release=$$(cat $(KERNEL_RELEASE)) \
+ 			kernel_modules_dir=$(MODULES_INTERMEDIATES)/lib/modules/$$kernel_release \
+ 			all_modules=$$(find $$kernel_modules_dir -type f -name '*.ko') \

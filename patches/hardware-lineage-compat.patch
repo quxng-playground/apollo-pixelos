@@ -1,0 +1,26 @@
+diff --git a/Android.bp b/Android.bp
+index 3fcc27e84f86a715abb9aa84ebd413b30da32dd4..36dd59cf94cbc1999b0b7e6936e5153e03033653 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -703,6 +703,7 @@ cc_library_shared {
+     defaults: ["system_android_media_audio_common_types_cpp_shared"],
+     shared_libs: [
+         "audioclient-types-aidl-cpp",
++        "libaudiobase",
+         "libaudioclient",
+         "libaudiofoundation_system",
+         "libutils",
+diff --git a/libwfdservice/libwfdservice_shim.cpp b/libwfdservice/libwfdservice_shim.cpp
+index 64d8b388c73187cb1182640396c8440a64bc3c22..784e5f80dc3abff6c1c4f59ea9fb4d4abd23faf6 100644
+--- a/libwfdservice/libwfdservice_shim.cpp
++++ b/libwfdservice/libwfdservice_shim.cpp
+@@ -39,3 +39,9 @@ extern "C" int _ZN18WiFiDisplaySession31broadcastWifiDisplayAudioIntentEb(
+ 
+     return 0;
+ }
++
++// Older WFD clients predate the deviceSwitch argument.
++extern "C" int _ZN7android11AudioSystem24setDeviceConnectionStateE24audio_policy_dev_state_tRKNS_5media5audio6common9AudioPortE14audio_format_t(
++        audio_policy_dev_state_t state, const AudioPort& port, audio_format_t format) {
++    return AudioSystem::setDeviceConnectionState(state, port, format, false);
++}
