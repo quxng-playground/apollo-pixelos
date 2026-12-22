@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <manifest>
   <project name="quxng-playground/android_device_sony_apollo" path="device/sony/apollo" remote="github" revision="3730da8d6d1ab5bd7ca1cb6e464e353a16169258" upstream="refs/heads/seventeen-qpr2" />
-  <project name="quxng-playground/android_device_sony_tama-common" path="device/sony/tama-common" remote="github" revision="cb12989f7db32fd4a9f9e1cf60ae5b12814fc053" upstream="refs/heads/seventeen-qpr2" />
+  <project name="quxng-playground/android_device_sony_tama-common" path="device/sony/tama-common" remote="github" revision="9b472ab247ea0ae82b8f516cc9d1ba5d811f3134" upstream="refs/heads/seventeen-qpr2" />
   <project name="quxng-playground/proprietary_vendor_sony_apollo" path="vendor/sony/apollo" remote="github" revision="64f04f51c9ea98a53f4c40e68e39ca514d4d397f" upstream="refs/heads/seventeen-qpr2" />
   <project name="quxng-playground/proprietary_vendor_sony_tama-common" path="vendor/sony/tama-common" remote="github" revision="3ed57ad086cbe6ee57144bd3ba68978b4895a1a2" upstream="refs/heads/seventeen-qpr2" />
   <project name="quxng-playground/kernel_sony_sdm845-5.4" path="kernel/sony/sdm845" remote="github" revision="67d09d2e48e172c2d64376b28e10c2c2b617750e" upstream="refs/heads/seventeen-qpr2" />
